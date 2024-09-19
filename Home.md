@@ -1,4 +1,4 @@
-This wiki provides comprehensive information on configuring and using the `pi_camera` for video streaming, along with detailed technical insights on encoders, signaling protocols, and recording options.
+This wiki provides comprehensive information on configuring and using the `pi_webrtc` for video streaming, along with detailed technical insights on encoders, signaling protocols, and recording options.
 
 # Outline
 - [Flags](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki/Home#flags)
@@ -36,23 +36,27 @@ Available flags for `pi_webrtc`:
 | --hw_accel | | Enable hardware acceleration by sharing DMA buffers between the decoder, scaler, and encoder to reduce CPU usage. |
 | --v4l2_format | mjpeg | Set the V4L2 input format (i420, mjpeg, h264) if supported by the camera. |
 
-**Notice: The `fps`, `width`, and `height` settings might be reduced in the live stream due to network or device performance issues if detected by WebRTC. However, the recording will always maintain the same `width` and `height`.**
+> [!NOTE]
+> The `fps`, `width`, and `height` settings might be reduced in the live stream due to network or device performance issues if detected by WebRTC. However, the recording will always maintain the same `width` and `height`.
 
 ## Encoding Mode
 The encoder used in WebRTC depends on whether the --hw_accel flag is set and the SDP context offered by the client. I recommend running `v4l2-ctl -d /dev/video0 --list-formats-ext` to check which formats your camera supports before specifying the V4L2 source format, allowing you to choose the most suitable encoding mode.
+
+> [!TIP]
+> `pi_webrtc` delivers the best performance if your camera provides `h264` streams.
 
 ### Hardware (V4L2 H264)
 
 Run with `--hw_accel`.
 
-Hardware H264 encoding is only available on the Raspberry Pi 3, 4, and Zero 2. The Raspberry Pi 5 no longer supports the hardware encoder. For other single-board computers, such as Radxa, Odroid, etc., H264 hardware encoding may be supported according to their specifications. However, if their codecs do not implement the V4L2 driver, it is recommended to use Software encoding instead. The Raspberry Pi codec device files are located at:
+Hardware H264 encoding is only available on the Raspberry Pi 3, 4, and Zero 2. The Raspberry Pi 5 no longer supports the hardware encoder. For other single-board computers, such as Radxa, Odroid, etc., H264 hardware encoding may be supported according to their specifications. However, if their codecs do not implement the V4L2 driver, it is recommended to use `Software` encoding instead. The Raspberry Pi codec device files are located at:
 | Codec | Location |
 |--|--|
 | decoder | `/dev/video10` |
 | encoder | `/dev/video11` |
 | scaler | `/dev/video12` |
 
-- For `h264` source
+- For `h264` camera source
 
   This approach provides optimal performance.
   ```bash
