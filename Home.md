@@ -49,6 +49,7 @@ The encoder used in WebRTC depends on whether the --hw_accel flag is set and the
 
 Run with `--hw_accel`.
 
+`pi_webrtc` will list only `H264` in the `SDP` context.
 Hardware H264 encoding is only available on the Raspberry Pi 3, 4, and Zero 2. The Raspberry Pi 5 no longer supports the hardware encoder. For other single-board computers, such as Radxa, Odroid, etc., H264 hardware encoding may be supported according to their specifications. However, if their codecs do not implement the V4L2 driver, it is recommended to use `Software` encoding instead. The Raspberry Pi codec device files are located at:
 | Codec | Location |
 |--|--|
@@ -57,8 +58,6 @@ Hardware H264 encoding is only available on the Raspberry Pi 3, 4, and Zero 2. T
 | scaler | `/dev/video12` |
 
 - For `h264` camera source
-
-  
   ```bash
   /path/to/pi_webrtc --device=/dev/video0 --fps=30 --width=1280 --height=960 --v4l2_format=h264 --hw_accel ...
   ```
@@ -66,13 +65,13 @@ Hardware H264 encoding is only available on the Raspberry Pi 3, 4, and Zero 2. T
 
   This command grabs the `h264` stream directly from the camera and uses the hardware decoder to convert it to `yuv420`. If WebRTC detects network or device performance issues, the hardware scaler will automatically adjust by scaling down the decoded `yuv420` frame resolution, and vice versa when conditions improve. When the resolution changes, the hardware encoder will be reset to match the new resolution. All frame data is transferred via DMA (zero-copy) between hardware codecs. Furthermore, if the `--record_path` flag is set (enabling recording), the `h264` packets from the camera are directly copied into MP4 files.
 
-- For `mjpeg`
+- For `mjpeg` camera source
   ```bash
   /path/to/pi_webrtc --device=/dev/video0 --fps=30 --width=1280 --height=960 --v4l2_format=mjpeg --hw_accel ...
   ```
-  All processes are similar to the `h264` source camera. The main difference is `OpenH264` software encoder will be used in video recording.
+  All processes are similar to the `h264` source camera in hardware mode. The main difference is `OpenH264` software encoder will be used in video recording.
 
-- For `i420`
+- For `i420` camera source
   ```bash
   /path/to/pi_webrtc --device=/dev/video0 --fps=30 --width=640 --height=480 --v4l2_format=i420 --hw_accel ...
   ```
@@ -81,6 +80,25 @@ Hardware H264 encoding is only available on the Raspberry Pi 3, 4, and Zero 2. T
 ### Software (H264/VP8/VP9/AV1)
 
 Run without `--hw_accel`.
+
+`pi_webrtc` will list all `H264`, `VP8`, `VP9` and `AV1` codecs in the `SDP` context. The encoder used depends on the `SDP` provided by the client. For example, if the client's `SDP` only includes H264, WebRTC will use the `H264` encoder for live streaming. Make sure the client's `SDP` contains the only codec you want to use."
+
+- For `h264` camera source
+  ```bash
+  /path/to/pi_webrtc --device=/dev/video0 --fps=30 --width=1280 --height=960 --v4l2_format=h264 ...
+  ```
+  It's not available in `pi_webrtc`. I didn't implement H264 software decoding.
+- For `mjpeg` camera source
+  ```bash
+  /path/to/pi_webrtc --device=/dev/video0 --fps=30 --width=1280 --height=960 --v4l2_format=mjpeg ...
+  ```
+  It's suitable for most devices that do not support the V4L2 hardware encoder. 
+  The `mjpeg` frames will be decoded into `yuv420` by `libyuv`. If WebRTC requires a lower resolution for live streaming, the scaling will also be handled by `libyuv`. The recording will use separate instances of the `OpenH264` encoder.
+- For `i420` camera source
+  ```bash
+  /path/to/pi_webrtc --device=/dev/video0 --fps=30 --width=640 --height=480 --v4l2_format=i420 ...
+  ```
+  It's suitable only for devices with limited performance that do not support the V4L2 hardware encoder.
 
 ## Signaling
 
