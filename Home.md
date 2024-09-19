@@ -58,21 +58,25 @@ Hardware H264 encoding is only available on the Raspberry Pi 3, 4, and Zero 2. T
 
 - For `h264` camera source
 
-  This approach provides optimal performance.
+  
   ```bash
   /path/to/pi_webrtc --device=/dev/video0 --fps=30 --width=1280 --height=960 --v4l2_format=h264 --hw_accel ...
   ```
+  This approach provides optimal performance.
+
   This command grabs the `h264` stream directly from the camera and uses the hardware decoder to convert it to `yuv420`. If WebRTC detects network or device performance issues, the hardware scaler will automatically adjust by scaling down the decoded `yuv420` frame resolution, and vice versa when conditions improve. When the resolution changes, the hardware encoder will be reset to match the new resolution. All frame data is transferred via DMA (zero-copy) between hardware codecs. Furthermore, if the `--record_path` flag is set (enabling recording), the `h264` packets from the camera are directly copied into MP4 files.
 
 - For `mjpeg`
-```bash
-/path/to/pi_webrtc --device=/dev/video0 --fps=30 --width=1280 --height=960 --v4l2_format=mjpeg --hw_accel ...
-```
+  ```bash
+  /path/to/pi_webrtc --device=/dev/video0 --fps=30 --width=1280 --height=960 --v4l2_format=mjpeg --hw_accel ...
+  ```
+  All processes are similar to the `h264` source camera. The main difference is `Openh264` software encoder will be used in video recording.
 
 - For `i420`
-```bash
-/path/to/pi_webrtc --device=/dev/video0 --fps=30 --width=640 --height=480 --v4l2_format=i420 --hw_accel ...
-```
+  ```bash
+  /path/to/pi_webrtc --device=/dev/video0 --fps=30 --width=640 --height=480 --v4l2_format=i420 --hw_accel ...
+  ```
+  This command captures uncompressed yuv420 from the camera. Since it is uncompressed, the CSI/USB bandwidth may not support high resolution and fps. i420 is rarely used unless running on a Pi Zero 1 or if CPU usage is excessively high due to many background services. The OpenH264 software encoder will be used for video recording, but this method is typically chosen because of limited system resources, and the recorder is usually not enabled.
 
 ### Software (H264/VP8/VP9/AV1)
 
