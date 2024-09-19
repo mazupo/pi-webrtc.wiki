@@ -61,6 +61,11 @@ Hardware H264 encoding is only available on the Raspberry Pi 3, 4, and Zero 2. T
   ```bash
   /path/to/pi_webrtc --device=/dev/video0 --fps=30 --width=1280 --height=960 --v4l2_format=h264 --hw_accel ...
   ```
+  ```mermaid
+  graph LR
+  A(Camera) -- h264 --> B(hw decoder) -- yuv420 --> C(hw scaler) --yuv420--> D(hw encoder) --h264-->E(webrtc client)
+  A --h264--> F(mp4)
+  ```
   This approach provides optimal performance.
 
   This command grabs the `h264` stream directly from the camera and uses the hardware decoder to convert it to `yuv420`. If WebRTC detects network or device performance issues, the hardware scaler will automatically adjust by scaling down the decoded `yuv420` frame resolution, and vice versa when conditions improve. When the resolution changes, the hardware encoder will be reset to match the new resolution. All frame data is transferred via DMA (zero-copy) between hardware codecs. Furthermore, if the `--record_path` flag is set (enabling recording), the `h264` packets from the camera are directly copied into MP4 files.
@@ -69,11 +74,21 @@ Hardware H264 encoding is only available on the Raspberry Pi 3, 4, and Zero 2. T
   ```bash
   /path/to/pi_webrtc --device=/dev/video0 --fps=30 --width=1280 --height=960 --v4l2_format=mjpeg --hw_accel ...
   ```
+  ```mermaid
+  graph LR
+  A(camera) -- mjpeg --> B(hw decoder) -- yuv420 --> C(hw scaler) --yuv420--> D(hw encoder) --h264-->E(webrtc client)
+  B --yuv420--> F(openh264) -- h264--> G(mp4)
+  ```
   All processes are similar to the `h264` source camera in hardware mode. The main difference is `OpenH264` software encoder will be used in video recording.
 
 - For `i420` camera source
   ```bash
   /path/to/pi_webrtc --device=/dev/video0 --fps=30 --width=640 --height=480 --v4l2_format=i420 --hw_accel ...
+  ```
+  ```mermaid
+  graph LR
+  A(camera) -- yuv420 --> C(hw scaler) --yuv420--> D(hw encoder) --h264-->E(webrtc client)
+  A --yuv420--> F(openh264) -- h264--> G(mp4)
   ```
   This command captures uncompressed `yuv420` from the camera. Since it is uncompressed, the CSI/USB bandwidth may not support high resolution and fps. `i420` is rarely used unless running on a Pi Zero 1 or if CPU usage is excessively high due to many background services. The `OpenH264` software encoder will be used for video recording, but this method is typically chosen because of limited system resources, and the recorder is usually not enabled.
 
@@ -92,11 +107,21 @@ Run without `--hw_accel`.
   ```bash
   /path/to/pi_webrtc --device=/dev/video0 --fps=30 --width=1280 --height=960 --v4l2_format=mjpeg ...
   ```
+  ```mermaid
+  graph LR
+  A(camera) -- mjpeg --> B(libyuv) -- yuv420 --> C(libyuv scaler) --yuv420--> D(openh264) --h264-->E(webrtc client)
+  B --yuv420--> F(openh264) -- h264--> G(mp4)
+  ```
   It's suitable for most devices that do not support the V4L2 hardware encoder. 
   The `mjpeg` frames will be decoded into `yuv420` by `libyuv`. If WebRTC requires a lower resolution for live streaming, the scaling will also be handled by `libyuv`. The recording will use separate instances of the `OpenH264` encoder.
 - For `i420` camera source
   ```bash
   /path/to/pi_webrtc --device=/dev/video0 --fps=30 --width=640 --height=480 --v4l2_format=i420 ...
+  ```
+  ```mermaid
+  graph LR
+  A(camera) -- yuv420 --> C(libyuv scaler) --yuv420--> D(openh264) --h264-->E(webrtc client)
+  A --yuv420--> F(openh264) -- h264--> G(mp4)
   ```
   It's suitable only for devices with limited performance that do not support the V4L2 hardware encoder.
 
