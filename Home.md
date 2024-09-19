@@ -1,13 +1,10 @@
-This wiki provides comprehensive information on configuring and using the pi_camera for video streaming, along with detailed technical insights on encoders, signaling protocols, and recording options.
+This wiki provides comprehensive information on configuring and using the `pi_camera` for video streaming, along with detailed technical insights on encoders, signaling protocols, and recording options.
 
 # Outline
 - [Flags](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki/Home#flags)
-- [Encoders](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki/Home#encoders)
-  - [Software H264](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki/Home#software-h264)
-  - [Hardware H264](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki/Home#hardware-h264)
-  - [VP8](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki/Home#vp8)
-  - [VP9](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki/Home#vp9)
-  - [AV1](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki/Home#av1)
+- [Encoding Mode](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki/Home#encoding-mode)
+  - [Hardware (V4L2 H264)](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki/Home#hardware-v4l2-h264)
+  - [Software (H264/VP8/VP9/AV1)](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki/Home#software-h264vp8vp9av1)
 - [Signaling](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki/Home#signaling)
   - [MQTT](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki/Home#mqtt)
 - [Recording](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki/Home#recording)
@@ -15,7 +12,8 @@ This wiki provides comprehensive information on configuring and using the pi_cam
   - [Useful Commands](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki/Home#useful-commands)
 
 ## Flags
-Avaliable flags for `pi_webrtc`.
+
+Available flags for `pi_webrtc`:
 
 | Option | Default | Description |
 |--------|---------|-------------|
@@ -25,27 +23,56 @@ Avaliable flags for `pi_webrtc`.
 | --height | 480 | Set the camera frame height (in pixels) via V4L2. |
 | --rotation_angle | 0 | Set the rotation angle of the frame (0, 90, 180, 270) via V4L2. |
 | --device | /dev/video0 | Set the specific camera device file. |
-| --uid | | Set the unique identifier for the device. |
+| --uid | | Set the unique identifier string for the device. |
 | --stun_url | stun:stun.l.google.com:19302 | Set the STUN server URL for WebRTC. Example: `stun:xxx.xxx.xxx`. |
 | --turn_url | | Set the TURN server URL for WebRTC. Example: `turn:xxx.xxx.xxx:3478?transport=tcp`. |
 | --turn_username | | Set the TURN server username for WebRTC authentication. |
 | --turn_password | | Set the TURN server password for WebRTC authentication. |
-| --mqtt_port | 1883 | Set the MQTT server port. Default is `1883`. |
-| --mqtt_host | localhost | Set the MQTT server host. Default is `localhost`. |
+| --mqtt_port | 1883 | Set the MQTT server port. |
+| --mqtt_host | localhost | Set the MQTT server host. |
 | --mqtt_username | | Set the MQTT server username. |
 | --mqtt_password | | Set the MQTT server password. |
 | --record_path | | Set the path where recording video files will be saved. If the value is empty or unavailable, the recorder will not start.|
-| --hw_accel | | Enable hardware acceleration by sharing DMA buffers between decoder, scaler, and encoder to reduce CPU usage. |
+| --hw_accel | | Enable hardware acceleration by sharing DMA buffers between the decoder, scaler, and encoder to reduce CPU usage. |
 | --v4l2_format | mjpeg | Set the V4L2 input format (i420, mjpeg, h264) if supported by the camera. |
 
-## Encoders
-Which encoder will be used depends on both flags setting and the client-side offered `SDP` context.
+**Notice: The `fps`, `width`, and `height` settings might be reduced in the live stream due to network or device performance issues if detected by WebRTC. However, the recording will always maintain the same `width` and `height`.**
 
-### Software H264 
-### Hardware H264
-### VP8
-### VP9
-### AV1
+## Encoding Mode
+The encoder used in WebRTC depends on whether the --hw_accel flag is set and the SDP context offered by the client. I recommend running `v4l2-ctl -d /dev/video0 --list-formats-ext` to check which formats your camera supports before specifying the V4L2 source format, allowing you to choose the most suitable encoding mode.
+
+### Hardware (V4L2 H264)
+
+Run with `--hw_accel`.
+
+Hardware H264 encoding is only available on the Raspberry Pi 3, 4, and Zero 2. The Raspberry Pi 5 no longer supports the hardware encoder. For other single-board computers, such as Radxa, Odroid, etc., H264 hardware encoding may be supported according to their specifications. However, if their codecs do not implement the V4L2 driver, it is recommended to use Software encoding instead. The Raspberry Pi codec device files are located at:
+| Codec | Location |
+|--|--|
+| decoder | `/dev/video10` |
+| encoder | `/dev/video11` |
+| scaler | `/dev/video12` |
+
+- For `h264` source
+
+  This approach provides optimal performance.
+  ```bash
+  /path/to/pi_webrtc --device=/dev/video0 --fps=30 --width=1280 --height=960 --v4l2_format=h264 --hw_accel ...
+  ```
+  This command grabs the h264 stream directly from the camera and uses the hardware decoder to convert it to yuv420. If WebRTC detects network or device performance issues, the hardware scaler will automatically adjust by scaling down the decoded yuv420 frame resolution, and vice versa when conditions improve. When the resolution changes, the hardware encoder will reset to match the target resolution. All frame data is transferred via DMA (zero-copy) between hardware codecs. Furthermore, if the --record_path flag is set (enabling recording), the h264 packets from the camera are directly copied into MP4 files.
+
+- For `mjpeg`
+```bash
+/path/to/pi_webrtc --device=/dev/video0 --fps=30 --width=1280 --height=960 --v4l2_format=mjpeg --hw_accel ...
+```
+
+- For `i420`
+```bash
+/path/to/pi_webrtc --device=/dev/video0 --fps=30 --width=640 --height=480 --v4l2_format=i420 --hw_accel ...
+```
+
+### Software (H264/VP8/VP9/AV1)
+
+Run without `--hw_accel`.
 
 ## Signaling
 
@@ -54,7 +81,7 @@ Which encoder will be used depends on both flags setting and the client-side off
 ## Recording
 
 ## Misc
-Other useful tools, commands, or information not included in this project but potentially useful.
+Other useful tools, commands, or information are not included in this project but are potentially useful.
 
 ### Useful Commands
 
