@@ -1,15 +1,15 @@
 This wiki provides comprehensive information on configuring and using the `pi_webrtc` for video streaming, along with detailed technical insights on encoders, signaling protocols, and recording options.
 
 # Outline
-- [Flags](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki/Home#flags)
-- [Encoding Mode](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki/Home#encoding-mode)
-  - [Hardware (V4L2 H264)](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki/Home#hardware-v4l2-h264)
-  - [Software (H264/VP8/VP9/AV1)](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki/Home#software-h264vp8vp9av1)
-- [Signaling](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki/Home#signaling)
-  - [MQTT](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki/Home#mqtt)
-- [Recording](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki/Home#recording)
-- [Misc](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki/Home#misc)
-  - [Useful Commands](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki/Home#useful-commands)
+- [Flags](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki#flags)
+- [Encoding Mode](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki#encoding-mode)
+  - [Hardware (V4L2 H264)](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki#hardware-v4l2-h264)
+  - [Software (H264/VP8/VP9/AV1)](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki#software-h264vp8vp9av1)
+- [Signaling](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki#signaling)
+  - [MQTT](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki#mqtt)
+- [Recording](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki#recording)
+- [Misc](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki#misc)
+  - [Useful Commands](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki#useful-commands)
 
 ## Flags
 
