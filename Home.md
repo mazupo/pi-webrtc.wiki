@@ -58,7 +58,7 @@ Hardware H264 encoding is only available on the Raspberry Pi 3, 4, and Zero 2. T
   ```bash
   /path/to/pi_webrtc --device=/dev/video0 --fps=30 --width=1280 --height=960 --v4l2_format=h264 --hw_accel ...
   ```
-  This command grabs the `h264` stream directly from the camera and uses the hardware decoder to convert it to `yuv420`. If WebRTC detects network or device performance issues, the hardware scaler will automatically adjust by scaling down the decoded `yuv420` frame resolution, and vice versa when conditions improve. When the resolution changes, the hardware encoder will reset to match the target resolution. All frame data is transferred via DMA (zero-copy) between hardware codecs. Furthermore, if the --record_path flag is set (enabling recording), the `h264` packets from the camera are directly copied into MP4 files.
+  This command grabs the `h264` stream directly from the camera and uses the hardware decoder to convert it to `yuv420`. If WebRTC detects network or device performance issues, the hardware scaler will automatically adjust by scaling down the decoded `yuv420` frame resolution, and vice versa when conditions improve. When the resolution changes, the hardware encoder will reset to match the target resolution. All frame data is transferred via DMA (zero-copy) between hardware codecs. Furthermore, if the `--record_path` flag is set (enabling recording), the `h264` packets from the camera are directly copied into MP4 files.
 
 - For `mjpeg`
 ```bash
