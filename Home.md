@@ -161,6 +161,13 @@ client ->pi_webrtc: connected
 
 ## Recording
 
+The video files will be recorded every minute, and each video file will generate a snapshot image for preview. If the disk space falls below `400MB`, it will start rotation.
+
+|   | Format |
+|:-:|:-------:|
+| Video | H264 |
+| Audio | AAC |
+
 ## Misc
 Other useful tools, commands, or information are not included in this project but are potentially useful.
 
