@@ -178,3 +178,4 @@ Other useful tools, commands, or information are not included in this project bu
 | `v4l2-ctl --list-devices` | Show available devices in V4L2. |
 | `v4l2-ctl -d /dev/video0 --list-formats-ext` | Show supported formats for the camera `/dev/video0`. |
 | `sudo fdisk -l` | List partition tables to help set up USB disks. |
+| `vcgencmd get_camera` | Check whether the camera is detected or not. |
