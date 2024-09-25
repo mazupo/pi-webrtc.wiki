@@ -50,7 +50,7 @@ The encoder used in WebRTC depends on whether the --hw_accel flag is set and the
 Run with `--hw_accel`.
 
 `pi_webrtc` will list only `H264` in the `SDP` context.
-Hardware H264 encoding is only available on the Raspberry Pi 3, 4, and Zero 2. The Raspberry Pi 5 no longer supports the hardware encoder. For other single-board computers, such as Radxa, Odroid, etc., H264 hardware encoding may be supported according to their specifications. However, if their codecs do not implement the V4L2 driver, it is recommended to use `Software` encoding instead. The Raspberry Pi codec device files are located at:
+Hardware H264 encoding is only available on the Raspberry Pi 3, 4, and Zero 2. The Raspberry Pi 5 no longer supports the hardware encoder. For other single-board computers, such as Radxa, Odroid, etc., H264 hardware encoding may be supported according to their specifications. However, if their codecs do not implement the V4L2 driver, it is recommended to use `Software` encoding instead. The Raspberry Pi codec device files are located at [[ref](https://github.com/raspberrypi/documentation/blob/develop/documentation/asciidoc/computers/camera/v4l2.adoc)]:
 | Codec | Location |
 |--|--|
 | decoder | `/dev/video10` |
