@@ -2,6 +2,9 @@ This wiki provides comprehensive information on configuring and using the `pi_we
 
 # Outline
 - [Flags](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki#flags)
+- [Camera Mode](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki#camera-mode)
+  - [V4L2](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki#v4l2)
+  - [Libcamera](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki#libcamera)
 - [Encoding Mode](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki#encoding-mode)
   - [Hardware (V4L2 H264)](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki#hardware-v4l2-h264)
   - [Software (H264/VP8/VP9/AV1)](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki#software-h264vp8vp9av1)
@@ -18,11 +21,12 @@ Available flags for `pi_webrtc`:
 | Option | Default | Description |
 |--------|---------|-------------|
 | -h, --help | | Display help information about the available options. |
-| --fps | 30 | Set the camera frame rate (frames per second) via V4L2. |
-| --width | 640 | Set the camera frame width (in pixels) via V4L2. |
-| --height | 480 | Set the camera frame height (in pixels) via V4L2. |
+| --fps | 30 | Set the camera frame rate (frames per second). |
+| --width | 640 | Set the camera frame width (in pixels). |
+| --height | 480 | Set the camera frame height (in pixels). |
 | --rotation_angle | 0 | Set the rotation angle of the frame (0, 90, 180, 270) via V4L2. |
-| --device | /dev/video0 | Set the specific camera device file. |
+| --device | /dev/video0 | Read the specific camera device file via V4L2. |
+| --use_libcamera | false | Read YUV420 from the camera via libcamera, the `--device` and `--v4l2_format` flags will be suspended. |
 | --uid | | Set the unique identifier string for the device. |
 | --stun_url | stun:stun.l.google.com:19302 | Set the STUN server URL for WebRTC. Example: `stun:xxx.xxx.xxx`. |
 | --turn_url | | Set the TURN server URL for WebRTC. Example: `turn:xxx.xxx.xxx:3478?transport=tcp`. |
@@ -38,6 +42,34 @@ Available flags for `pi_webrtc`:
 
 > [!NOTE]
 > The `fps`, `width`, and `height` settings might be reduced in the live stream due to network or device performance issues if detected by WebRTC. However, the recording will always maintain the same `width` and `height`.
+
+## Camera Mode
+There are two ways to read images from the camera. The `V4L2` only supports the v1 and v2 cameras and the HQ camera. After Camera Module 3, future updates will be based on `Libcamera`.
+
+### V4L2
+Modify the `camera_auto_detect=1` flag in file `/boot/firmware/config.txt` to
+```ini
+# camera_auto_detect=1
+camera_auto_detect=0
+start_x=1
+gpu_mem=16
+```
+Set `camera_auto_detect=0` in order to read camera by V4L2. For Raspberry Pi 4B the `gpu_mem` need to be `256` for the camera device loading to work properly. ([#182](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/issues/182))
+
+
+### Libcamera
+Use the default setting `camera_auto_detect=1` in `/boot/firmware/config.txt`. In this project, Libcamera only provides the `yuv420` format, and the `--device` and `--v4l2_format` flags will be disabled. Since `yuv420` is an uncompressed format, you should check the bandwidth of the CSI/USB interface to ensure the camera can handle high resolution and frame rate images. Each MIPI lane provides 1.5 Gbps bandwidth on the Pi 5, but each MIPI lane provides 1 Gbps on earlier models. [[ref](https://datasheets.raspberrypi.com/rpi5/raspberry-pi-5-product-brief.pdf)]
+
+| Interface | 1-lane MIPI (older Pi) | 2-lane MIPI (Pi 4) | 4-lane MIPI (Pi 5) | USB 2.0 | USB 3.0 |
+|:--:|:--:|:--:|:--:|:--:|:--:|
+| Bandwith | 1 Gbps | 2 Gbps | 6 Gbps | 0.48 Gbps | 5 Gbps |
+
+For example:
+
+YUV 4:2:0 need 12 bits/pixel. 4Kp60 = 3840 × 2160 x 60 x 12 = 5.56 Gbps. 
+| Resolution | 4Kp60 | 4Kp30 | 1080p60 | 1080p30 | 
+|:--:|:--:|:--:|:--:|:--:|
+| Bandwith | 5.56 Gbps | 2.78 Gbps | 1.39 Gbps | 0.70 Gbps | 
 
 ## Encoding Mode
 The encoder used in WebRTC depends on whether the --hw_accel flag is set and the SDP context offered by the client. I recommend running `v4l2-ctl -d /dev/video0 --list-formats-ext` to check which formats your camera supports before specifying the V4L2 source format, allowing you to choose the most suitable encoding mode.
@@ -59,20 +91,18 @@ Hardware H264 encoding is only available on the Raspberry Pi 3, 4, and Zero 2. T
 
 - For `h264` camera source
   ```bash
-  /path/to/pi_webrtc --device=/dev/video0 --fps=30 --width=1280 --height=960 --v4l2_format=h264 --hw_accel ...
+  /path/to/pi_webrtc --device=/dev/video0 --v4l2_format=h264 --fps=30 --width=1280 --height=960 --hw_accel ...
   ```
   ```mermaid
   graph LR
   A(Camera) -- h264 --> B(hw decoder) -- yuv420 --> C(hw scaler) --yuv420--> D(hw encoder) --h264-->E(webrtc client)
   A --h264--> F(mp4)
   ```
-  This approach provides optimal performance.
-
   This command grabs the `h264` stream directly from the camera and uses the hardware decoder to convert it to `yuv420`. If WebRTC detects network or device performance issues, the hardware scaler will automatically adjust by scaling down the decoded `yuv420` frame resolution, and vice versa when conditions improve. When the resolution changes, the hardware encoder will be reset to match the new resolution. All frame data is transferred via DMA (zero-copy) between hardware codecs. Furthermore, if the `--record_path` flag is set (enabling recording), the `h264` packets from the camera are directly copied into MP4 files.
 
 - For `mjpeg` camera source
   ```bash
-  /path/to/pi_webrtc --device=/dev/video0 --fps=30 --width=1280 --height=960 --v4l2_format=mjpeg --hw_accel ...
+  /path/to/pi_webrtc --device=/dev/video0 --v4l2_format=mjpeg --fps=30 --width=1280 --height=960 --hw_accel ...
   ```
   ```mermaid
   graph LR
@@ -83,14 +113,18 @@ Hardware H264 encoding is only available on the Raspberry Pi 3, 4, and Zero 2. T
 
 - For `i420` camera source
   ```bash
-  /path/to/pi_webrtc --device=/dev/video0 --fps=30 --width=640 --height=480 --v4l2_format=i420 --hw_accel ...
+  # use v4l2 camera
+  /path/to/pi_webrtc --device=/dev/video0 --v4l2_format=i420 --fps=30 --width=1280 --height=960 --hw_accel ...
+
+  # use libcamera
+  /path/to/pi_webrtc --use_libcamera --fps=30 --width=1280 --height=960 --hw_accel ...
   ```
   ```mermaid
   graph LR
   A(camera) -- yuv420 --> C(hw scaler) --yuv420--> D(hw encoder) --h264-->E(webrtc client)
   A --yuv420--> F(openh264) -- h264--> G(mp4)
   ```
-  This command captures uncompressed `yuv420` from the camera. Since it is uncompressed, the CSI/USB bandwidth may not support high resolution and fps. `i420` is rarely used unless running on a Pi Zero 1 or if CPU usage is excessively high due to many background services. The `OpenH264` software encoder will be used for video recording, but this method is typically chosen because of limited system resources, and the recorder is usually not enabled.
+  This command captures uncompressed `yuv420` from the camera. Since it is uncompressed, the CSI/USB bandwidth may not support high resolution and fps. `i420` is useful when running on a Pi Zero or if CPU usage is excessively high due to many background services. The `OpenH264` software encoder will be used for video recording, but this method is typically chosen because of limited system resources, and the recorder is usually not enabled.
 
 ### Software (H264/VP8/VP9/AV1)
 
@@ -100,12 +134,12 @@ Run without `--hw_accel`.
 
 - For `h264` camera source
   ```bash
-  /path/to/pi_webrtc --device=/dev/video0 --fps=30 --width=1280 --height=960 --v4l2_format=h264 ...
+  /path/to/pi_webrtc --device=/dev/video0 --v4l2_format=h264 --fps=30 --width=1280 --height=960 ...
   ```
   It's not available in `pi_webrtc`. I didn't implement H264 software decoding.
 - For `mjpeg` camera source
   ```bash
-  /path/to/pi_webrtc --device=/dev/video0 --fps=30 --width=1280 --height=960 --v4l2_format=mjpeg ...
+  /path/to/pi_webrtc --device=/dev/video0 --v4l2_format=mjpeg --fps=30 --width=1280 --height=960 ...
   ```
   ```mermaid
   graph LR
@@ -116,14 +150,18 @@ Run without `--hw_accel`.
   The `mjpeg` frames will be decoded into `yuv420` by `libyuv`. If WebRTC requires a lower resolution for live streaming, the scaling will also be handled by `libyuv`. The recording will use separate instances of the `OpenH264` encoder.
 - For `i420` camera source
   ```bash
-  /path/to/pi_webrtc --device=/dev/video0 --fps=30 --width=640 --height=480 --v4l2_format=i420 ...
+  # use v4l2 camera
+  /path/to/pi_webrtc --device=/dev/video0 --v4l2_format=i420 --fps=30 --width=1280 --height=960  ...
+
+  # use libcamera
+  /path/to/pi_webrtc --use_libcamera --fps=30 --width=1280 --height=960 ...
   ```
   ```mermaid
   graph LR
   A(camera) -- yuv420 --> C(libyuv scaler) --yuv420--> D(openh264) --h264-->E(webrtc client)
   A --yuv420--> F(openh264) -- h264--> G(mp4)
   ```
-  It's suitable only for devices with limited performance that do not support the V4L2 hardware encoder.
+  It's suitable for devices do not support the V4L2 hardware encoder, but it provides a very high CSI/USB bandwidth.
 
 ## Signaling
 
