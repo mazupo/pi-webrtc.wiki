@@ -14,7 +14,7 @@ This wiki provides comprehensive information on configuring and using the `pi_we
 - [Misc](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki#misc)
   - [Useful Commands](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki#useful-commands)
 
-## Flags
+# Flags
 
 Available flags for `pi_webrtc`:
 
@@ -43,10 +43,10 @@ Available flags for `pi_webrtc`:
 > [!NOTE]
 > The `fps`, `width`, and `height` settings might be reduced in the live stream due to network or device performance issues if detected by WebRTC. However, the recording will always maintain the same `width` and `height`.
 
-## Camera Mode
+# Camera Mode
 There are two ways to read images from the camera. The `V4L2` only supports the v1 and v2 cameras and the HQ camera. After Camera Module 3, future updates will be based on `Libcamera`.
 
-### V4L2
+## V4L2
 Modify the `camera_auto_detect=1` flag in file `/boot/firmware/config.txt` to
 ```ini
 # camera_auto_detect=1
@@ -57,7 +57,7 @@ gpu_mem=16
 Set `camera_auto_detect=0` in order to read camera by V4L2. For Raspberry Pi 4B the `gpu_mem` need to be `256` for the camera device loading to work properly. ([#182](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/issues/182))
 
 
-### Libcamera
+## Libcamera
 Use the default setting `camera_auto_detect=1` in `/boot/firmware/config.txt`. In this project, Libcamera only provides the `yuv420` format, and the `--device` and `--v4l2_format` flags will be disabled. Since `yuv420` is an uncompressed format, you should check the bandwidth of the CSI/USB interface to ensure the camera can handle high resolution and frame rate images. Each MIPI lane provides 1.5 Gbps bandwidth on the Pi 5, but each MIPI lane provides 1 Gbps on earlier models. [[ref](https://datasheets.raspberrypi.com/rpi5/raspberry-pi-5-product-brief.pdf)]
 
 | Interface | 1-lane MIPI (older Pi) | 2-lane MIPI (Pi 4) | 4-lane MIPI (Pi 5) | USB 2.0 | USB 3.0 |
@@ -71,13 +71,13 @@ YUV 4:2:0 need 12 bits/pixel. 4Kp60 = 3840 × 2160 x 60 x 12 = 5.56 Gbps.
 |:--:|:--:|:--:|:--:|:--:|
 | Bandwith | 5.56 Gbps | 2.78 Gbps | 1.39 Gbps | 0.70 Gbps | 
 
-## Encoding Mode
+# Encoding Mode
 The encoder used in WebRTC depends on whether the --hw_accel flag is set and the SDP context offered by the client. I recommend running `v4l2-ctl -d /dev/video0 --list-formats-ext` to check which formats your camera supports before specifying the V4L2 source format, allowing you to choose the most suitable encoding mode.
 
 > [!TIP]
 > `pi_webrtc` delivers the best performance if your camera provides `h264` streams.
 
-### Hardware (V4L2 H264)
+## Hardware (V4L2 H264)
 
 Run with `--hw_accel`.
 
@@ -126,7 +126,7 @@ Hardware H264 encoding is only available on the Raspberry Pi 3, 4, and Zero 2. T
   ```
   This command captures uncompressed `yuv420` from the camera. Since it is uncompressed, the CSI/USB bandwidth may not support high resolution and fps. `i420` is useful when running on a Pi Zero or if CPU usage is excessively high due to many background services. The `OpenH264` software encoder will be used for video recording, but this method is typically chosen because of limited system resources, and the recorder is usually not enabled.
 
-### Software (H264/VP8/VP9/AV1)
+## Software (H264/VP8/VP9/AV1)
 
 Run without `--hw_accel`.
 
@@ -163,9 +163,9 @@ Run without `--hw_accel`.
   ```
   It's suitable for devices do not support the V4L2 hardware encoder, but it provides a very high CSI/USB bandwidth.
 
-## Signaling
+# Signaling
 
-### MQTT
+## MQTT
 The diagram below shows how the connection process operates between the `app client`, `MQTT server`, and `pi_webrtc` when `pi_webrtc` is set with `--uid=home-pi-5`. The `${clientId}` from the client side is another generated uid to identify each connection.
 ```mermaid
 sequenceDiagram
@@ -197,7 +197,7 @@ mqtt server ->> client: pi's ICE
 client ->pi_webrtc: connected
 ```
 
-## Recording
+# Recording
 
 The video files will be recorded every minute, and each video file will generate a snapshot image for preview. If the disk space falls below `400MB`, it will start rotation.
 
@@ -206,10 +206,10 @@ The video files will be recorded every minute, and each video file will generate
 | Video | H264 |
 | Audio | AAC |
 
-## Misc
+# Misc
 Other useful tools, commands, or information are not included in this project but are potentially useful.
 
-### Useful Commands
+## Useful Commands
 
 | Command | Description |
 |--|--|
