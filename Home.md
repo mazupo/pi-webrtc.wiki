@@ -70,7 +70,7 @@ Each MIPI lane provides 1.5 Gbps bandwidth on the Pi 5, but each MIPI lane provi
 
 For example:
 
-YUV 4:2:0 need 12 bits/pixel. 4Kp60 = 3840 × 2160 x 60 x 12 = 5.56 Gbps. 
+YUV 4:2:0 need 12 bits/pixel. 4Kp60 = 3840 x 2160 x 60 x 12 = 5.56 Gbps. 
 | Resolution | 4Kp60 | 4Kp30 | 1080p60 | 1080p30 | 
 |:--:|:--:|:--:|:--:|:--:|
 | Bandwith | 5.56 Gbps | 2.78 Gbps | 1.39 Gbps | 0.70 Gbps | 
