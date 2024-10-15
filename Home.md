@@ -170,32 +170,32 @@ Run without `--hw_accel`.
 # Signaling
 
 ## MQTT
-The diagram below shows how the connection process operates between the `app client`, `MQTT server`, and `pi_webrtc` when `pi_webrtc` is set with `--uid=home-pi-5`. The `${clientId}` from the client side is another generated uid to identify each connection.
+The diagram below shows how the connection process operates between the `app client`, `MQTT server`, and `pi_webrtc`. Assume that the `--uid` is set to `home-pi-5`, and `${mqttId}` is another random UID used to identify each MQTT connection. The process of exchanging SDP/ICE is shown in the following diagram.
 ```mermaid
 sequenceDiagram
 Note over pi_webrtc, mqtt server: sub: home-pi-5/sdp/+/offer<br>sub: home-pi-5/ice/+/offer
 
 client--> pi_webrtc: start connecting
 
-Note over client, mqtt server: sub: home-pi-5/sdp/${clientId}<br>sub: home-pi-5/ice/${clientId}
+Note over client, mqtt server: sub: home-pi-5/sdp/${mqttId}<br>sub: home-pi-5/ice/${mqttId}
 
 client ->> mqtt server: client's SDP
-Note over client, mqtt server: pub: home-pi-5/sdp/${clientId}/offer
+Note over client, mqtt server: pub: home-pi-5/sdp/${mqttId}/offer
 
 mqtt server ->> pi_webrtc: client's SDP
 
 pi_webrtc ->> mqtt server : pi's SDP
-Note over pi_webrtc, mqtt server: pub: home-pi-5/sdp/${clientId}
+Note over pi_webrtc, mqtt server: pub: home-pi-5/sdp/${mqttId}
 
 mqtt server ->> client: pi's SDP
 
 client ->> mqtt server: client's ICE
-Note over client, mqtt server: pub: home-pi-5/ice/${clientId}/offer
+Note over client, mqtt server: pub: home-pi-5/ice/${mqttId}/offer
 
 mqtt server ->> pi_webrtc: client's ICE
 
 pi_webrtc ->> mqtt server : pi's ICE
-Note over pi_webrtc, mqtt server: pub: home-pi-5/ice/${clientId}
+Note over pi_webrtc, mqtt server: pub: home-pi-5/ice/${mqttId}
 
 mqtt server ->> client: pi's ICE
 client ->pi_webrtc: connected
