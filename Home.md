@@ -60,7 +60,7 @@ Set `camera_auto_detect=0` in order to read camera by V4L2. The size of `gpu_mem
 This is the Raspberry Pi officially recommended way to read the camera.
 
 Use the default setting `camera_auto_detect=1` in `/boot/firmware/config.txt`. 
-In this project, Libcamera only provides the `yuv420` format, and the `--device` and `--v4l2_format` flags will be disabled. 
+In this project, Libcamera only provides the `yuv420` format, and the `--device` and `--v4l2_format` flags will be disabled if `--use_libcamera` flag is used. 
 Since `yuv420` is an uncompressed format, you should check the bandwidth of the CSI/USB interface to ensure the camera can handle high resolution and frame rate images. 
 Each MIPI lane provides 1.5 Gbps bandwidth on the Pi 5, but each MIPI lane provides 1 Gbps on earlier models. [[ref](https://datasheets.raspberrypi.com/rpi5/raspberry-pi-5-product-brief.pdf)]
 
