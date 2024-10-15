@@ -47,18 +47,22 @@ Available flags for `pi_webrtc`:
 There are two ways to read images from the camera. The `V4L2` only supports the v1 and v2 cameras and the HQ camera. After Camera Module 3, future updates will be based on `Libcamera`.
 
 ## V4L2
-Modify the `camera_auto_detect=1` flag in file `/boot/firmware/config.txt` to
+This is for older Pi OS (before **Bookworm**), please modify the `camera_auto_detect=1` flag in file `/boot/firmware/config.txt` to
 ```ini
 # camera_auto_detect=1
 camera_auto_detect=0
 start_x=1
-gpu_mem=16
+gpu_mem=256
 ```
-Set `camera_auto_detect=0` in order to read camera by V4L2. For Raspberry Pi 4B the `gpu_mem` need to be `256` for the camera device loading to work properly. ([#182](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/issues/182))
-
+Set `camera_auto_detect=0` in order to read camera by V4L2. The size of `gpu_mem` depends on desired resolution, `256`MB for 1080p.
 
 ## Libcamera
-Use the default setting `camera_auto_detect=1` in `/boot/firmware/config.txt`. In this project, Libcamera only provides the `yuv420` format, and the `--device` and `--v4l2_format` flags will be disabled. Since `yuv420` is an uncompressed format, you should check the bandwidth of the CSI/USB interface to ensure the camera can handle high resolution and frame rate images. Each MIPI lane provides 1.5 Gbps bandwidth on the Pi 5, but each MIPI lane provides 1 Gbps on earlier models. [[ref](https://datasheets.raspberrypi.com/rpi5/raspberry-pi-5-product-brief.pdf)]
+This is the Raspberry Pi officially recommended way to read the camera.
+
+Use the default setting `camera_auto_detect=1` in `/boot/firmware/config.txt`. 
+In this project, Libcamera only provides the `yuv420` format, and the `--device` and `--v4l2_format` flags will be disabled. 
+Since `yuv420` is an uncompressed format, you should check the bandwidth of the CSI/USB interface to ensure the camera can handle high resolution and frame rate images. 
+Each MIPI lane provides 1.5 Gbps bandwidth on the Pi 5, but each MIPI lane provides 1 Gbps on earlier models. [[ref](https://datasheets.raspberrypi.com/rpi5/raspberry-pi-5-product-brief.pdf)]
 
 | Interface | 1-lane MIPI (older Pi) | 2-lane MIPI (Pi 4) | 4-lane MIPI (Pi 5) | USB 2.0 | USB 3.0 |
 |:--:|:--:|:--:|:--:|:--:|:--:|
