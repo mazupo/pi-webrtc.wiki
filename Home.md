@@ -75,7 +75,7 @@ YUV 4:2:0 need 12 bits/pixel. 4Kp60 = 3840 × 2160 x 60 x 12 = 5.56 Gbps.
 The encoder used in WebRTC depends on whether the --hw_accel flag is set and the SDP context offered by the client. I recommend running `v4l2-ctl -d /dev/video0 --list-formats-ext` to check which formats your camera supports before specifying the V4L2 source format, allowing you to choose the most suitable encoding mode.
 
 > [!TIP]
-> `pi_webrtc` delivers the best performance for recording if your camera provides `h264` streams.
+> `pi_webrtc` delivers the best recording performance if your camera provides h264 streams.
 
 ## Hardware (V4L2 H264)
 
