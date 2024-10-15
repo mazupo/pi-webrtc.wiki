@@ -170,7 +170,8 @@ Run without `--hw_accel`.
 # Signaling
 
 ## MQTT
-The diagram below shows how the connection process operates between the `app client`, `MQTT server`, and `pi_webrtc`. Assume that the `--uid` is set to `home-pi-5`, and `${mqttId}` is another random UID used to identify each MQTT connection. The process of exchanging SDP/ICE is shown in the following diagram.
+`pi_webrtc` registers itself with the `MQTT server` at the beginning and waits for the `app client` to send a request to initiate the connection. The diagram below shows how the connection process operates between the `app client`, `MQTT server`, and `pi_webrtc`. Assume that the `--uid` is set to `home-pi-5`, and `${mqttId}` is another random UID used to identify each MQTT connection.
+
 ```mermaid
 sequenceDiagram
 Note over pi_webrtc, mqtt server: sub: home-pi-5/sdp/+/offer<br>sub: home-pi-5/ice/+/offer
