@@ -27,6 +27,7 @@ Available flags for `pi_webrtc`:
 | --rotation_angle | 0 | Set the rotation angle of the frame (0, 90, 180, 270) via V4L2. |
 | --device | /dev/video0 | Read the specific camera device file via V4L2. |
 | --use_libcamera | false | Read YUV420 from the camera via libcamera, the `--device` and `--v4l2_format` flags will be suspended. |
+| --no_audio | false | Run without audio source. |
 | --uid | | Set the unique identifier string for the device. |
 | --stun_url | stun:stun.l.google.com:19302 | Set the STUN server URL for WebRTC. Example: `stun:xxx.xxx.xxx`. |
 | --turn_url | | Set the TURN server URL for WebRTC. Example: `turn:xxx.xxx.xxx:3478?transport=tcp`. |
