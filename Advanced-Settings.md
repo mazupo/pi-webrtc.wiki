@@ -96,14 +96,18 @@ Here is a example command for V4L2 camera:
 
 # Recording
 
-* To mount a USB disk at `/mnt/ext_disk` when detected [[ref]](https://wiki.gentoo.org/wiki/AutoFS):
+* Find out where is your usb drive path, it might be `/dev/sda1`:
+    ```
+    sudo fdisk -l
+    ```
+* To mount the `/dev/sda1` USB disk at `/mnt/ext_disk` automatically when detected [[ref]](https://wiki.gentoo.org/wiki/AutoFS):
     ```bash
     sudo apt-get install autofs
     echo '/- /etc/auto.usb --timeout=5' | sudo tee -a /etc/auto.master > /dev/null
     echo '/mnt/ext_disk -fstype=auto,nofail,nodev,nosuid,noatime,umask=000 :/dev/sda1' | sudo tee -a /etc/auto.usb > /dev/null
     sudo systemctl restart autofs
     ```
-* Add `--record_path` with the path under the disk behind the command.
+* Add `--record_path` followed by the path to the disk, as shown in the command below.
     ```bash
     /path/to/pi_webrtc ... --record_path=/mnt/ext_disk/video
     ```
