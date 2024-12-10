@@ -1,6 +1,7 @@
 This wiki provides comprehensive information on configuring and using the `pi_webrtc` for video streaming, along with detailed technical insights on encoders, signaling protocols, and recording options.
 
 # Outline
+- [Architecture](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki#architecture)
 - [Flags](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki#flags)
 - [Camera Mode](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki#camera-mode)
   - [V4L2](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki#v4l2)
@@ -13,6 +14,10 @@ This wiki provides comprehensive information on configuring and using the `pi_we
 - [Recording](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki#recording)
 - [Misc](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki#misc)
   - [Useful Commands](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki#useful-commands)
+
+# Architecture
+
+![Raspberry Pi WebRTC Architecture](https://github.com/user-attachments/assets/6cd8cc80-3384-4ac5-995a-12ae3d282efa)
 
 # Flags
 
