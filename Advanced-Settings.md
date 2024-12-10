@@ -1,8 +1,8 @@
 # Outline
-- [Using the Legacy V4L2 Driver](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki/Advanced-Settings#using-the-legacy-v4l2-driver)
-- [Run as Linux Service](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki/Advanced-Settings#run-as-linux-service)
-- [Recording](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki/Advanced-Settings#recording)
-- [Two-way communication](https://github.com/TzuHuanTai/RaspberryPi_WebRTC/wiki/Advanced-Settings#two-way-communication)
+- [Using the Legacy V4L2 Driver](#using-the-legacy-v4l2-driver)
+- [Run as Linux Service](#run-as-linux-service)
+- [Recording](#recording)
+- [Two-way communication](#two-way-communication)
 
 # Using the Legacy V4L2 Driver
 
