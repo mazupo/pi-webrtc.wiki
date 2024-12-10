@@ -23,28 +23,30 @@ This wiki provides comprehensive information on configuring and using the `pi_we
 
 Available flags for `pi_webrtc`:
 
-| Option | Default | Description |
-|--------|---------|-------------|
-| -h, --help | | Display help information about the available options. |
-| --fps | 30 | Set the camera frame rate (frames per second). |
-| --width | 640 | Set the camera frame width (in pixels). |
-| --height | 480 | Set the camera frame height (in pixels). |
-| --rotation_angle | 0 | Set the rotation angle of the frame (0, 90, 180, 270) via V4L2. |
-| --device | /dev/video0 | Read the specific camera device file via V4L2. |
-| --use_libcamera | false | Read YUV420 from the camera via libcamera, the `--device` and `--v4l2_format` flags will be suspended. |
-| --no_audio | false | Run without audio source. |
-| --uid | | Set the unique identifier string for the device. |
-| --stun_url | stun:stun.l.google.com:19302 | Set the STUN server URL for WebRTC. Example: `stun:xxx.xxx.xxx`. |
-| --turn_url | | Set the TURN server URL for WebRTC. Example: `turn:xxx.xxx.xxx:3478?transport=tcp`. |
-| --turn_username | | Set the TURN server username for WebRTC authentication. |
-| --turn_password | | Set the TURN server password for WebRTC authentication. |
-| --mqtt_port | 1883 | Set the MQTT server port. |
-| --mqtt_host | localhost | Set the MQTT server host. |
-| --mqtt_username | | Set the MQTT server username. |
-| --mqtt_password | | Set the MQTT server password. |
-| --record_path | | Set the path where recording video files will be saved. If the value is empty or unavailable, the recorder will not start.|
-| --hw_accel | | Enable hardware acceleration by sharing DMA buffers between the decoder, scaler, and encoder to reduce CPU usage. |
-| --v4l2_format | mjpeg | Set the V4L2 input format (i420, mjpeg, h264) if supported by the camera. |
+| Option           | Default                         | Description |
+|------------------|---------------------------------|-------------|
+| `-h`, `--help`   |                                 | Display help information about the available options. |
+| `--fps`          | `30`                            | Set the camera frame rate (frames per second). |
+| `--width`        | `640`                           | Set the camera frame width (in pixels). |
+| `--height`       | `480`                           | Set the camera frame height (in pixels). |
+| `--rotation_angle` | `0`                            | Set the rotation angle of the frame (0, 90, 180, 270) via V4L2. |
+| `--sample_rate`  | `44100`                         | Set the audio sample rate (in Hz). |
+| `--no_audio`     | `false`                         | Run without an audio source. |
+| `--hw_accel`     | `false`                         | Enable hardware acceleration by sharing DMA buffers between the decoder, scaler, and encoder to reduce CPU usage. |
+| `--use_libcamera`| `false`                         | Read YUV420 from the camera via libcamera, the `--device` and `--v4l2_format` flags will be suspended. |
+| `--v4l2_format`  | `mjpeg`                         | Set the V4L2 input format (`i420`, `mjpeg`, `h264`) if supported by the camera. |
+| `--device`       | `/dev/video0`                   | Read the specific camera device file via V4L2. |
+| `--uid`          |                                 | Set the unique identifier string for the device. |
+| `--stun_url`     | `stun:stun.l.google.com:19302`  | Set the STUN server URL for WebRTC. Example: `stun:xxx.xxx.xxx`. |
+| `--turn_url`     |                                 | Set the TURN server URL for WebRTC. Example: `turn:xxx.xxx.xxx:3478?transport=tcp`. |
+| `--turn_username`|                                 | Set the TURN server username for WebRTC authentication. |
+| `--turn_password`|                                 | Set the TURN server password for WebRTC authentication. |
+| `--record_path`  |                                 | Set the path where recording video files will be saved. If the value is empty or unavailable, the recorder will not start. |
+| `--mqtt_port`    | `1883`                          | Set the MQTT server port. |
+| `--mqtt_host`    | `localhost`                     | Set the MQTT server host. |
+| `--mqtt_username`|                                 | Set the MQTT server username. |
+| `--mqtt_password`|                                 | Set the MQTT server password. |
+| `--http_port`    | `8080`                          | Set the HTTP signaling port. |
 
 > [!NOTE]
 > The `fps`, `width`, and `height` settings might be reduced in the live stream due to network or device performance issues if detected by WebRTC. However, the recording will always maintain the same `width` and `height`.
