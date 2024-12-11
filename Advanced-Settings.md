@@ -3,6 +3,7 @@
 - [Run as Linux Service](#run-as-linux-service)
 - [Recording](#recording)
 - [Two-way communication](#two-way-communication)
+- [WHEP with Nginx proxy](#whep-with-nginx-proxy)
 
 # Using the Legacy V4L2 Driver
 
@@ -123,3 +124,41 @@ Please see this [link](https://learn.adafruit.com/adafruit-i2s-mems-microphone-b
 ## Speaker
 
 You can use the [link](https://learn.adafruit.com/adafruit-max98357-i2s-class-d-mono-amp/raspberry-pi-wiring) for instructions on setting up a speaker on your Pi.
+
+# WHEP with Nginx proxy
+
+Browsers require WebRTC connections to be built only when the website is served over `https`, so `pi_webrtc` also needs to be served over `https`. Below is an `nginx.conf` example using **DDNS** and **Let's Encrypt**, assuming your `pi_webrtc` is running with the `--http_port=8080` flag and the hostname is `example.ddns.net`.
+
+```nginx
+http {
+    gzip on;
+    sendfile on;
+    tcp_nopush on;
+    types_hash_max_size 2048;
+
+    include /etc/nginx/mime.types;
+    default_type application/octet-stream;
+    ssl_protocols TLSv1 TLSv1.1 TLSv1.2 TLSv1.3;
+
+    access_log /var/log/nginx/access.log;
+
+    server {
+        listen *:443 ssl;
+        listen [::]:443 ssl;
+        server_name example.ddns.net;
+
+        ssl_certificate /etc/letsencrypt/live/example.ddns.net/fullchain.pem;
+        ssl_certificate_key /etc/letsencrypt/live/example.ddns.net/privkey.pem;
+
+        location / {
+            proxy_pass http://127.0.0.1:8080;
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+        }
+    }
+}
+
+```
