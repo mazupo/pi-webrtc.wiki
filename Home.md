@@ -11,6 +11,7 @@ This wiki provides comprehensive information on configuring and using the `pi_we
   - [Software (H264/VP8/VP9/AV1)](#software-h264vp8vp9av1)
 - [Signaling](#signaling)
   - [MQTT](#mqtt)
+  - [WHEP](#whep)
 - [Recording](#recording)
 - [Misc](#misc)
   - [Useful Commands](#useful-commands)
