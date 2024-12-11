@@ -210,6 +210,24 @@ mqtt server ->> client: pi's ICE
 client ->pi_webrtc: connected
 ```
 
+## WHEP
+
+You can play the video directly using a URL like `https://pi.example.net` without server registration.  
+This allows you to stream video like a traditional RTSP/RTMP stream using a simple URL, if your player supports WHEP.
+
+```mermaid
+sequenceDiagram
+    participant Server as pi_webrtc
+    participant Client as WHEP Player
+
+    Client->>Server: client's SDP/ICE
+    Note over Client, Server: POST to `https://pi.example.net`
+    Server->>Client: pi's SDP/ICE
+    Note over Client, Server: 201 Created
+
+    Client->Server: connected
+```
+
 # Recording
 
 The video files will be recorded every minute, and each video file will generate a snapshot image for preview. If the disk space falls below `400MB`, it will start rotation.
