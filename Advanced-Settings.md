@@ -3,6 +3,7 @@
 - [Run as Linux Service](#run-as-linux-service)
 - [Recording](#recording)
 - [Two-way communication](#two-way-communication)
+- [Virtual Camera](#virtual-camera)
 - [WHEP with Nginx proxy](#whep-with-nginx-proxy)
 
 # Using the Legacy V4L2 Driver
@@ -124,6 +125,28 @@ Please see this [link](https://learn.adafruit.com/adafruit-i2s-mems-microphone-b
 ## Speaker
 
 You can use the [link](https://learn.adafruit.com/adafruit-max98357-i2s-class-d-mono-amp/raspberry-pi-wiring) for instructions on setting up a speaker on your Pi.
+
+# Virtual Camera
+
+Sometimes, we need to enhance images, perform AI recognition, or preprocess them, and then stream the processed images to the client. In such cases, virtual cameras come in handy!
+
+The concept is to read the raw camera feed from `/dev/video0`, process the images, and then output it to a [V4L2 loopback device](https://github.com/umlaeute/v4l2loopback) (e.g., `/dev/videoX`).
+
+- Install packages
+    ```bash
+    sudo apt install v4l2loopback-dkms libopencv-dev python3-opencv python3-picamera2 ffmpeg
+    ```
+
+- Run a virtual camera
+
+    Output a yuv420(i420) format stream to the virtial device. See the full [example](https://github.com/TzuHuanTai/RaspberryPi-WebRTC/blob/main/example/virtual_cam.py), which create `/dev/video9`.
+
+- Run `pi-webrtc`
+
+    Read the virtual device `/dev/video9` and formats.
+    ```bash
+    /path/to/pi_webrtc --device=/dev/video9 --fps=30 --width=1280 --height=720 --v4l2_format=i420 ...
+    ```
 
 # WHEP with Nginx proxy
 
