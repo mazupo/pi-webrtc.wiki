@@ -127,7 +127,7 @@ You can use the [link](https://learn.adafruit.com/adafruit-max98357-i2s-class-d-
 
 # WHEP with Nginx proxy
 
-Browsers require WebRTC connections to be built only when the website is served over `https`, so `pi_webrtc` also needs to be served over `https`. Below is an `nginx.conf` example using **DDNS** and **Let's Encrypt**, assuming your `pi_webrtc` is running with the `--http_port=8080` flag and the hostname is `example.ddns.net`.
+- Browsers require WebRTC connections to be built only when the website is served over `https`, so `pi_webrtc` also needs to be served over `https`. Below is an `nginx.conf` example using **DDNS** and **Let's Encrypt**, assuming your `pi_webrtc` is running with the `--http_port=8080` flag and the hostname is `example.ddns.net`.
 
 ```nginx
 http {
@@ -160,5 +160,14 @@ http {
         }
     }
 }
+```
 
+- Run program
+```console
+pi@home-pi-5:~ $ /path/to/pi_webrtc --fps=30 --width=2560 --height=1440 --http_port=8080 --uid=home-pi-5 --use_libcamera --no_audio
+```
+
+- Play the stream via url in whep player
+```
+https://example.ddns.net/
 ```
