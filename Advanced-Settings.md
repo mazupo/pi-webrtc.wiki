@@ -82,7 +82,7 @@ Here is a example command for V4L2 camera:
     [Service]
     Type=simple
     WorkingDirectory=/path/to
-    ExecStart=/path/to/pi_webrtc --use_libcamera --fps=30 --width=1280 --height=960 --hw_accel --mqtt_host=example.s1.eu.hivemq.cloud --mqtt_port=8883 --mqtt_username=hakunamatata --mqtt_password=wonderful
+    ExecStart=/path/to/pi_webrtc --use_libcamera --fps=30 --width=1280 --height=960 --uid=your_uid --hw_accel --mqtt_host=example.s1.eu.hivemq.cloud --mqtt_port=8883 --mqtt_username=hakunamatata --mqtt_password=wonderful
     Restart=always
     RestartSec=10
 
