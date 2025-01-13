@@ -30,6 +30,7 @@ Available flags for `pi_webrtc`:
 | `--fps`          | `30`                            | Set the camera frame rate (frames per second). |
 | `--width`        | `640`                           | Set the camera frame width (in pixels). |
 | `--height`       | `480`                           | Set the camera frame height (in pixels). |
+| `--jpeg_quality` | `30`                            | Set the default quality of the snapshot and thumbnail image. |
 | `--rotation_angle` | `0`                            | Set the rotation angle of the frame (0, 90, 180, 270) via V4L2. |
 | `--sample_rate`  | `44100`                         | Set the audio sample rate (in Hz). |
 | `--no_audio`     | `false`                         | Run without an audio source. |
