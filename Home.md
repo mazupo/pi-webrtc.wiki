@@ -33,6 +33,8 @@ Available flags for `pi_webrtc`:
 | `--jpeg_quality` | `30`                            | Set the default quality of the snapshot and thumbnail image. |
 | `--rotation_angle` | `0`                            | Set the rotation angle of the frame (0, 90, 180, 270) via V4L2. |
 | `--sample_rate`  | `44100`                         | Set the audio sample rate (in Hz). |
+| `--peer_timeout` | `10`                            | The connection timeout, in seconds, after receiving a remote offer. |
+| `--segment_duration` | `60`                        | The length (in seconds) of each MP4 recording. |
 | `--no_audio`     | `false`                         | Run without an audio source. |
 | `--hw_accel`     | `false`                         | Enable hardware acceleration by sharing DMA buffers between the decoder, scaler, and encoder to reduce CPU usage. |
 | `--use_libcamera`| `false`                         | Read YUV420 from the camera via libcamera, the `--device` and `--v4l2_format` flags will be suspended. |
