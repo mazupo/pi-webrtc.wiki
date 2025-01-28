@@ -128,7 +128,7 @@ You can use the [link](https://learn.adafruit.com/adafruit-max98357-i2s-class-d-
 
 # Virtual Camera
 
-Sometimes, we need to enhance images, perform AI recognition, or preprocess them, and then stream the processed images to the client. In such cases, virtual cameras come in handy!
+Sometimes, we need to enhance images, perform AI recognition, or preprocess them, and then stream the processed video to the client. In such cases, virtual cameras come in handy!
 
 The concept is to read the raw camera feed from `/dev/video0`, process the images, and then output it to a [V4L2 loopback device](https://github.com/umlaeute/v4l2loopback) (e.g., `/dev/videoX`).
 
