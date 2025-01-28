@@ -130,7 +130,7 @@ You can use the [link](https://learn.adafruit.com/adafruit-max98357-i2s-class-d-
 
 Sometimes, we need to enhance images, perform AI recognition, or preprocess them, and then stream the processed video to the client. In such cases, virtual cameras come in handy!
 
-The concept is to read the raw camera feed from `/dev/video0`, process the images, and then output it to a [V4L2 loopback device](https://github.com/umlaeute/v4l2loopback) (e.g., `/dev/videoX`).
+The concept is to read the raw video source from `/dev/video0` or your specific stream, process the images, and then output the processed stream to a [V4L2 loopback device](https://github.com/umlaeute/v4l2loopback) (e.g., `/dev/videoX`).
 
 - Install packages
     ```bash
@@ -139,7 +139,7 @@ The concept is to read the raw camera feed from `/dev/video0`, process the image
 
 - Run a virtual camera
 
-    Output a yuv420(i420) format stream to the virtial device. See the full [example](https://github.com/TzuHuanTai/RaspberryPi-WebRTC/blob/main/example/virtual_cam.py), which create `/dev/video9`.
+    Output a yuv420(i420) format stream from `/dev/video0` to the virtial device. See the full [example](https://github.com/TzuHuanTai/RaspberryPi-WebRTC/blob/main/example/virtual_cam.py), which create `/dev/video9`.
 
 - Run `pi-webrtc`
 
