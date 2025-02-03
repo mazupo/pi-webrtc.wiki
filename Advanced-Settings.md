@@ -5,7 +5,7 @@
 - [Two-way communication](#two-way-communication)
 - [Virtual Camera](#virtual-camera)
 - [WHEP with Nginx proxy](#whep-with-nginx-proxy)
-- [Use in Home Assistant](#use-raspberry-pi-webrtc-camera-in-home-assistant)
+- [Use WebRTC Camera in Home Assistant](#use-webrtc-camera-in-home-assistant)
 
 # Using the Legacy V4L2 Driver
 
@@ -196,47 +196,55 @@ pi@home-pi-5:~ $ /path/to/pi_webrtc --fps=30 --width=2560 --height=1440 --http_p
 https://example.ddns.net/
 ```
 
-# Use Raspberry Pi WebRTC Camera in Home Assistant
+# Use WebRTC Camera in Home Assistant
 
 This guide will walk you through setting up `WebRTC Camera` in Home Assistant and streaming live video using `pi_webrtc` on a Raspberry Pi.
 
 ### 1. Prepare the Environment
 
-Follow the official guide to install Home Assistant: [Home Assistant Installation Guide](https://www.home-assistant.io/installation/)
+- Follow the official guide to install Home Assistant: [Home Assistant Installation Guide](https://www.home-assistant.io/installation/)
 
 ### 2. Install HACS (Home Assistant Community Store)
 
-HACS allows you to install community-developed integrations like WebRTC Camera.
-    
-Follow the official HACS installation guide: [How to Install HACS](https://www.home-assistant.io/blog/2024/08/21/hacs-the-best-way-to-share-community-made-projects/#how-to-install)
+- HACS allows you to install community-developed integrations like WebRTC Camera.
+
+- Follow the official HACS installation guide: [How to Install HACS](https://www.home-assistant.io/blog/2024/08/21/hacs-the-best-way-to-share-community-made-projects/#how-to-install)
+
+  ![Screenshot 2025-02-03 043025](https://github.com/user-attachments/assets/d28abff7-53d0-43d3-b225-7305c54a800e)
 
 ### 3. Install WebRTC Camera via HACS
 
-Go to `Home Assistant` → `HACS` → `Integrations` → Search for `WebRTC Camera`.
+- Go to `Home Assistant` → `HACS` → `Integrations` → Search for `WebRTC Camera`.
 
-Restart Home Assistant after installation.
+- Restart Home Assistant after installation.
+
+  ![Screenshot 2025-02-03 043256](https://github.com/user-attachments/assets/17994718-f222-42e7-a0a7-531992bcbb34)
 
 ### 4. Integrate WebRTC Camera in Home Assistant
 
-Go to `Settings` → `Devices & Services` → click `Add Integration`.
+- Go to `Settings` → `Devices & Services` → click `Add Integration`.
 
-Search for WebRTC Camera and add it
+  ![Screenshot 2025-02-03 045243](https://github.com/user-attachments/assets/d8ba49e6-7de3-4144-88f7-3f066f4ed393)
 
 ### 5. Run `pi_webrtc` on Raspberry Pi
 
-Use HTTP signaling `pi_webrtc` and execute the following command to start streaming video:
-```console
-pi@home-pi-4b:~ $ /path/to/pi_webrtc --fps=30 --width=1280 --height=720 --http_port=8080 --uid=home-pi-4b --use_libcamera
-```
-The output URL will be exposed on port `8080`, e.g., `http://192.156.4.35:8080`.
+- Use HTTP signaling `pi_webrtc` and execute the following command to start streaming video:
+   ```console
+   pi@home-pi-4b:~ $ /path/to/pi_webrtc --fps=30 --width=1280 --height=720 --http_port=8080 --uid=home-pi-4b --use_libcamera
+   ```
+- The output URL will be exposed on port `8080`, e.g., `http://192.156.4.35:8080`.
 
 ### 6. Display WebRTC Video in Home Assistant Dashboard
 
-Go to `Dashboard` → Click `Edit Dashboard` → `Add Card`  → Select `WebRTC Camera`
+- Go to `Dashboard` → Click `Edit Dashboard` → `Add Card`  → Select `WebRTC Camera`
 
-Enter the URL in the configuration and save:
+  ![Screenshot 2025-02-03 043403](https://github.com/user-attachments/assets/5bc68138-d5a2-481e-a187-0d845aeca463)
 
-```yaml
-type: custom:webrtc-camera
-url: webrtc:http://192.168.4.35:8080
-```
+- Enter the URL in the configuration and save:
+
+  ```yaml
+  type: custom:webrtc-camera
+  url: webrtc:http://192.168.4.35:8080
+  ```
+
+  ![Screenshot 2025-02-03 043600](https://github.com/user-attachments/assets/87d61efc-7107-41a0-bcb9-12378a904021)
