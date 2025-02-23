@@ -38,6 +38,7 @@ Available flags for `pi_webrtc`:
 | `--no_audio`     | `false`                         | Run without an audio source. |
 | `--hw_accel`     | `false`                         | Enable hardware acceleration by sharing DMA buffers between the decoder, scaler, and encoder to reduce CPU usage. |
 | `--use_libcamera`| `false`                         | Read YUV420 from the camera via libcamera, the `--device` and `--v4l2_format` flags will be suspended. |
+| `--fixed_resolution` | `false`                     | Disable adaptive resolution scaling and keep a fixed resolution. |
 | `--v4l2_format`  | `mjpeg`                         | Set the V4L2 input format (`i420`, `mjpeg`, `h264`) if supported by the camera. |
 | `--device`       | `/dev/video0`                   | Read the specific camera device file via V4L2. |
 | `--uid`          |                                 | Set the unique identifier string for the device. |
