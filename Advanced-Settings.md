@@ -24,7 +24,7 @@
 
 Here is a example command for V4L2 camera:
 ```bash
-./pi_webrtc --device=/dev/video0 --v4l2_format=h264 --fps=30 --width=1280 --height=960 --hw_accel --no_audio --mqtt_host=your.mqtt.cloud --mqtt_port=8883 --mqtt_username=hakunamatata --mqtt_password=Wonderful --uid=your-custom-uid
+./pi_webrtc --camera=v4l2:0 --v4l2_format=h264 --fps=30 --width=1280 --height=960 --hw_accel --no_audio --mqtt_host=your.mqtt.cloud --mqtt_port=8883 --mqtt_username=hakunamatata --mqtt_password=Wonderful --uid=your-custom-uid
 ```
 
 > [!CAUTION]
@@ -146,7 +146,7 @@ The concept is to read the raw video source from `/dev/video0` or your specific 
 
     Read the virtual device `/dev/video9` and formats.
     ```bash
-    /path/to/pi_webrtc --device=/dev/video9 --fps=30 --width=1280 --height=720 --v4l2_format=i420 ...
+    /path/to/pi_webrtc --camera=v4l2:9 --fps=30 --width=1280 --height=720 --v4l2_format=i420 ...
     ```
 
 # WHEP with Nginx proxy

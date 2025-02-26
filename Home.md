@@ -37,10 +37,9 @@ Available flags for `pi_webrtc`:
 | `--segment_duration` | `60`                        | The length (in seconds) of each MP4 recording. |
 | `--no_audio`     | `false`                         | Run without an audio source. |
 | `--hw_accel`     | `false`                         | Enable hardware acceleration by sharing DMA buffers between the decoder, scaler, and encoder to reduce CPU usage. |
-| `--use_libcamera`| `false`                         | Read YUV420 from the camera via libcamera, the `--device` and `--v4l2_format` flags will be suspended. |
 | `--fixed_resolution` | `false`                     | Disable adaptive resolution scaling and keep a fixed resolution. |
 | `--v4l2_format`  | `mjpeg`                         | Set the V4L2 input format (`i420`, `mjpeg`, `h264`) if supported by the camera. |
-| `--device`       | `/dev/video0`                   | Read the specific camera device file via V4L2. |
+| `--camera`       | `libcamera:0`                   | Specify the camera using V4L2 or Libcamera. Examples: "libcamera:0" for Libcamera, "v4l2:0" for V4L2 at `/dev/video0`. |
 | `--uid`          |                                 | Set the unique identifier string for the device. |
 | `--stun_url`     | `stun:stun.l.google.com:19302`  | Set the STUN server URL for WebRTC. Example: `stun:xxx.xxx.xxx`. |
 | `--turn_url`     |                                 | Set the TURN server URL for WebRTC. Example: `turn:xxx.xxx.xxx:3478?transport=tcp`. |
@@ -60,20 +59,21 @@ Available flags for `pi_webrtc`:
 There are two ways to read images from the camera. The `V4L2` only supports the v1 and v2 cameras and the HQ camera. After Camera Module 3, future updates will be based on `Libcamera`.
 
 ## V4L2
-This is for older Pi OS (before **Bookworm**), please modify the `camera_auto_detect=1` flag in file `/boot/firmware/config.txt` to
+In general, the USB camera will be detected as a v4l2 device while using default setting.
+This is for older camera module on Pi OS (before **Bookworm**) want to be read via v4l2, please modify the `camera_auto_detect=1` flag in file `/boot/firmware/config.txt` to
 ```ini
 # camera_auto_detect=1
 camera_auto_detect=0
 start_x=1
 gpu_mem=256
 ```
-Set `camera_auto_detect=0` in order to read camera by V4L2. The size of `gpu_mem` depends on desired resolution, `256`MB for 1080p.
+Set `camera_auto_detect=0` in order to read CSI camera by V4L2. The size of `gpu_mem` depends on desired resolution, `256`MB for 1080p.
 
 ## Libcamera
 This is the Raspberry Pi officially recommended way to read the camera.
 
 Use the default setting `camera_auto_detect=1` in `/boot/firmware/config.txt`. 
-In this project, Libcamera only provides the `yuv420` format, and the `--device` and `--v4l2_format` flags will be disabled if `--use_libcamera` flag is used. 
+In this project, Libcamera only provides the `yuv420` format, and the `--v4l2_format` flags will be disabled.
 Since `yuv420` is an uncompressed format, you should check the bandwidth of the CSI/USB interface to ensure the camera can handle high resolution and frame rate images. 
 Each MIPI lane provides 1.5 Gbps bandwidth on the Pi 5, but each MIPI lane provides 1 Gbps on earlier models. [[ref](https://datasheets.raspberrypi.com/rpi5/raspberry-pi-5-product-brief.pdf)]
 
@@ -100,15 +100,15 @@ Run with `--hw_accel`.
 
 `pi_webrtc` will list only `H264` in the `SDP` context.
 Hardware H264 encoding is only available on the Raspberry Pi 3, 4, and Zero 2. The Raspberry Pi 5 no longer supports the hardware encoder. For other single-board computers, such as Radxa, Odroid, etc., H264 hardware encoding may be supported according to their specifications. However, if their codecs do not implement the V4L2 driver, it is recommended to use `Software` encoding instead. The Raspberry Pi codec device files are located at [[ref](https://github.com/raspberrypi/documentation/blob/develop/documentation/asciidoc/computers/camera/v4l2.adoc)]:
-| Codec | Location |
-|--|--|
+| Codec   | Location       |
+|---------|----------------|
 | decoder | `/dev/video10` |
 | encoder | `/dev/video11` |
-| scaler | `/dev/video12` |
+| scaler  | `/dev/video12` |
 
 - For `h264` camera source
   ```bash
-  /path/to/pi_webrtc --device=/dev/video0 --v4l2_format=h264 --fps=30 --width=1280 --height=960 --hw_accel ...
+  /path/to/pi_webrtc --camera=v4l2:0 --v4l2_format=h264 --fps=30 --width=1280 --height=960 --hw_accel ...
   ```
   ```mermaid
   graph LR
@@ -119,7 +119,7 @@ Hardware H264 encoding is only available on the Raspberry Pi 3, 4, and Zero 2. T
 
 - For `mjpeg` camera source
   ```bash
-  /path/to/pi_webrtc --device=/dev/video0 --v4l2_format=mjpeg --fps=30 --width=1280 --height=960 --hw_accel ...
+  /path/to/pi_webrtc --camera=v4l2:0 --v4l2_format=mjpeg --fps=30 --width=1280 --height=960 --hw_accel ...
   ```
   ```mermaid
   graph LR
@@ -131,10 +131,10 @@ Hardware H264 encoding is only available on the Raspberry Pi 3, 4, and Zero 2. T
 - For `i420` camera source
   ```bash
   # use v4l2 camera
-  /path/to/pi_webrtc --device=/dev/video0 --v4l2_format=i420 --fps=30 --width=1280 --height=960 --hw_accel ...
+  /path/to/pi_webrtc --camera=v4l2:0 --v4l2_format=i420 --fps=30 --width=1280 --height=960 --hw_accel ...
 
   # use libcamera
-  /path/to/pi_webrtc --use_libcamera --fps=30 --width=1280 --height=960 --hw_accel ...
+  /path/to/pi_webrtc --camera=libcamera:0 --fps=30 --width=1280 --height=960 --hw_accel ...
   ```
   ```mermaid
   graph LR
@@ -151,12 +151,12 @@ Run without `--hw_accel`.
 
 - For `h264` camera source
   ```bash
-  /path/to/pi_webrtc --device=/dev/video0 --v4l2_format=h264 --fps=30 --width=1280 --height=960 ...
+  /path/to/pi_webrtc --camera=v4l2:0 --v4l2_format=h264 --fps=30 --width=1280 --height=960 ...
   ```
   It's not available in `pi_webrtc`. I didn't implement H264 software decoding.
 - For `mjpeg` camera source
   ```bash
-  /path/to/pi_webrtc --device=/dev/video0 --v4l2_format=mjpeg --fps=30 --width=1280 --height=960 ...
+  /path/to/pi_webrtc --camera=v4l2:0 --v4l2_format=mjpeg --fps=30 --width=1280 --height=960 ...
   ```
   ```mermaid
   graph LR
@@ -168,10 +168,10 @@ Run without `--hw_accel`.
 - For `i420` camera source
   ```bash
   # use v4l2 camera
-  /path/to/pi_webrtc --device=/dev/video0 --v4l2_format=i420 --fps=30 --width=1280 --height=960  ...
+  /path/to/pi_webrtc --camera=v4l2:0 --v4l2_format=i420 --fps=30 --width=1280 --height=960  ...
 
   # use libcamera
-  /path/to/pi_webrtc --use_libcamera --fps=30 --width=1280 --height=960 ...
+  /path/to/pi_webrtc --camera=libcamera:0 --fps=30 --width=1280 --height=960 ...
   ```
   ```mermaid
   graph LR
@@ -237,10 +237,10 @@ sequenceDiagram
 
 The video files will be recorded every minute, and each video file will generate a snapshot image for preview. If the disk space falls below `400MB`, it will start rotation.
 
-|   | Format |
-|:-:|:-------:|
-| Video | H264 |
-| Audio | AAC |
+|       | Format  |
+|:-----:|:-------:|
+| Video | H264    |
+| Audio | AAC     |
 
 # Misc
 Other useful tools, commands, or information are not included in this project but are potentially useful.
