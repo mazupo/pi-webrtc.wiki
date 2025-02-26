@@ -9,8 +9,7 @@
 
 # Using the Legacy V4L2 Driver
 
-* For Libcamera users (e.g., Camera Module 3), skip this step and add `--use_libcamera` to your command.
-* For V4L2 users, modify `/boot/firmware/config.txt` to enable the legacy driver:
+* Modify `/boot/firmware/config.txt`:
     ```ini
     # camera_auto_detect=1  # Default setting
     camera_auto_detect=0    # Read camera by v4l2
@@ -20,7 +19,7 @@
 
 > [!TIP]
 > **How do I know if I should choose V4L2 or Libcamera for my camera?**<br/>
-> V4L2 is typically used with older cameras that don’t require specific drivers. Libcamera supports newer official Raspberry Pi Camera Modules, like Camera Module 3. If you are unsure, start with **Libcamera**.
+> V4L2 is typically used with older cameras that don’t require specific drivers. In general, the USB camera will be detected as a v4l2 device while using default setting. Camera Module v3 only read via Libcamera. If you are unsure, start with **Libcamera**.
 
 Here is a example command for V4L2 camera:
 ```bash
@@ -83,7 +82,7 @@ Here is a example command for V4L2 camera:
     [Service]
     Type=simple
     WorkingDirectory=/path/to
-    ExecStart=/path/to/pi_webrtc --use_libcamera --fps=30 --width=1280 --height=960 --uid=your_uid --hw_accel --mqtt_host=example.s1.eu.hivemq.cloud --mqtt_port=8883 --mqtt_username=hakunamatata --mqtt_password=wonderful
+    ExecStart=/path/to/pi_webrtc --camera=libcamera:0 --fps=30 --width=1280 --height=960 --uid=your_uid --hw_accel --mqtt_host=example.s1.eu.hivemq.cloud --mqtt_port=8883 --mqtt_username=hakunamatata --mqtt_password=wonderful
     Restart=always
     RestartSec=10
 
@@ -188,7 +187,7 @@ http {
 
 - Run program
 ```console
-pi@home-pi-5:~ $ /path/to/pi_webrtc --fps=30 --width=2560 --height=1440 --http_port=8080 --uid=home-pi-5 --use_libcamera --no_audio
+pi@home-pi-5:~ $ /path/to/pi_webrtc --camera=libcamera:0 --fps=30 --width=2560 --height=1440 --http_port=8080 --uid=home-pi-5 --no_audio
 ```
 
 - Play the stream via url in whep player
@@ -230,7 +229,7 @@ This guide will walk you through setting up `WebRTC Camera` in Home Assistant an
 
 - Use HTTP signaling `pi_webrtc` and execute the following command to start streaming video:
    ```console
-   pi@home-pi-4b:~ $ /path/to/pi_webrtc --fps=30 --width=1280 --height=720 --http_port=8080 --uid=home-pi-4b --use_libcamera
+   pi@home-pi-4b:~ $ /path/to/pi_webrtc --camera=libcamera:0 --fps=30 --width=1280 --height=720 --http_port=8080 --uid=home-pi-4b
    ```
 - The output URL will be exposed on port `8080`, e.g., `http://192.156.4.35:8080`.
 
