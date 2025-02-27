@@ -139,13 +139,13 @@ The concept is to read the raw video source from `/dev/video0` or your specific 
 
 - Run a virtual camera
 
-    Output a yuv420(i420) format stream from `/dev/video0` to the virtial device. See the full [example](https://github.com/TzuHuanTai/RaspberryPi-WebRTC/blob/main/example/virtual_cam.py), which create `/dev/video9`.
+    Output a yuv420(i420) format stream from libcamera to the virtial device. See the full [example](https://github.com/TzuHuanTai/RaspberryPi-WebRTC/blob/main/example/virtual_cam.py), which create `/dev/video16`.
 
 - Run `pi-webrtc`
 
-    Read the virtual device `/dev/video9` and formats.
+    Read the virtual device `/dev/video16` and formats.
     ```bash
-    /path/to/pi_webrtc --camera=v4l2:9 --fps=30 --width=1280 --height=720 --v4l2_format=i420 ...
+    /path/to/pi_webrtc --camera=v4l2:16 --fps=30 --width=1280 --height=720 --v4l2_format=i420 ...
     ```
 
 # WHEP with Nginx proxy
