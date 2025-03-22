@@ -15,6 +15,7 @@ This wiki provides comprehensive information on configuring and using the `pi_we
 - [Recording](#recording)
 - [Misc](#misc)
   - [Useful Commands](#useful-commands)
+  - [Use the Eclipse Mosquitto debian repository](#use-the-eclipse-mosquitto-debian-repository)
 
 # Architecture
 
@@ -264,7 +265,6 @@ The video files will be recorded every minute, and each video file will generate
 | Audio | AAC     |
 
 # Misc
-Other useful tools, commands, or information are not included in this project but are potentially useful.
 
 ## Useful Commands
 
@@ -274,3 +274,7 @@ Other useful tools, commands, or information are not included in this project bu
 | `v4l2-ctl -d /dev/video0 --list-formats-ext` | Show supported formats from devices. Not only the camera but also the codecs. |
 | `sudo fdisk -l` | List partition tables to help set up USB disks. |
 | `vcgencmd get_camera` | Check whether the camera is detected or not. |
+
+## Use the Eclipse Mosquitto debian repository
+
+Please follow official [Readme.txt](https://repo.mosquitto.org/debian/README.txt) to use the latest mosquitto packages.
