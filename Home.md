@@ -239,6 +239,7 @@ Most of web require TLS/SSL, you might need [nginx proxy](https://github.com/Tzu
   --height=960 \
   --use_whep \
   --http_port=8080 \
+  --uid=home-pi-5 \
   --no_audio
 ```
 
