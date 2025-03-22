@@ -46,10 +46,12 @@ Available flags for `pi_webrtc`:
 | `--turn_username`|                                 | Set the TURN server username for WebRTC authentication. |
 | `--turn_password`|                                 | Set the TURN server password for WebRTC authentication. |
 | `--record_path`  |                                 | Set the path where recording video files will be saved. If the value is empty or unavailable, the recorder will not start. |
+| `--use_mqtt`     | `false`                         | Use MQTT to exchange sdp and ice candidates. |
 | `--mqtt_port`    | `1883`                          | Set the MQTT server port. |
 | `--mqtt_host`    | `localhost`                     | Set the MQTT server host. |
 | `--mqtt_username`|                                 | Set the MQTT server username. |
 | `--mqtt_password`|                                 | Set the MQTT server password. |
+| `--use_whep`     | `false`                         | Use WHEP(HTTP) to exchange sdp and ice candidates. |
 | `--http_port`    | `8080`                          | Set the HTTP signaling port. |
 
 > [!NOTE]
@@ -89,22 +91,18 @@ YUV 4:2:0 need 12 bits/pixel. 4Kp60 = 3840 x 2160 x 60 x 12 = 5.56 Gbps.
 | Bandwith | 5.56 Gbps | 2.78 Gbps | 1.39 Gbps | 0.70 Gbps | 
 
 # Encoding Mode
-The encoder used in WebRTC depends on whether the --hw_accel flag is set and the SDP context offered by the client. I recommend running `v4l2-ctl -d /dev/video0 --list-formats-ext` to check which formats your camera supports before specifying the V4L2 source format, allowing you to choose the most suitable encoding mode.
+The encoder used in WebRTC depends on whether the `--hw_accel` flag is set and the SDP context offered by the client. I recommend running `v4l2-ctl -d /dev/video0 --list-formats-ext` to check which formats your camera supports before specifying the V4L2 source format, allowing you to choose the most suitable encoding mode.
 
-> [!TIP]
-> `pi_webrtc` delivers the best recording performance if your camera provides h264 streams.
-
-## Hardware (V4L2 H264)
-
-Run with `--hw_accel`.
-
-`pi_webrtc` will list only `H264` in the `SDP` context.
-Hardware H264 encoding is only available on the Raspberry Pi 3, 4, and Zero 2. The Raspberry Pi 5 no longer supports the hardware encoder. For other single-board computers, such as Radxa, Odroid, etc., H264 hardware encoding may be supported according to their specifications. However, if their codecs do not implement the V4L2 driver, it is recommended to use `Software` encoding instead. The Raspberry Pi codec device files are located at [[ref](https://github.com/raspberrypi/documentation/blob/develop/documentation/asciidoc/computers/camera/v4l2.adoc)]:
+Hardware H264 encoding is only available on the Raspberry Pi 3, 4, and Zero 2. The Raspberry Pi 5 no longer supports the hardware encoder. For other single-board computers, such as Radxa, Odroid, etc., H264 hardware encoding may be supported according to their specifications. However, if their codecs do not implement the V4L2 driver, it is recommended to use [Software encoding](#software-h264vp8vp9av1) instead. The Raspberry Pi codec device files are located at [[ref](https://github.com/raspberrypi/documentation/blob/develop/documentation/asciidoc/computers/camera/v4l2.adoc)]:
 | Codec   | Location       |
 |---------|----------------|
 | decoder | `/dev/video10` |
 | encoder | `/dev/video11` |
 | scaler  | `/dev/video12` |
+
+## Hardware (V4L2 H264)
+
+`pi_webrtc` only list `H264` codecs in the `SDP` while running with the `--hw_accel` flag.
 
 - For `h264` camera source
   ```bash
@@ -145,15 +143,14 @@ Hardware H264 encoding is only available on the Raspberry Pi 3, 4, and Zero 2. T
 
 ## Software (H264/VP8/VP9/AV1)
 
-Run without `--hw_accel`.
-
-`pi_webrtc` will list all `H264`, `VP8`, `VP9` and `AV1` codecs in the `SDP` context. The encoder used depends on the `SDP` provided by the client. For example, if the client's `SDP` only includes H264, WebRTC will use the `H264` encoder for live streaming. Make sure the client's `SDP` contains the only codec you want to use."
+`pi_webrtc` will list all `H264`, `VP8`, `VP9` and `AV1` codecs in the `SDP` while running without the `--hw_accel` flag. The encoder used depends on the `SDP` provided by the client. For example, if the client's `SDP` only includes H264, WebRTC will use the `H264` encoder for live streaming. Make sure the client's `SDP` contains the only codec you want to use."
 
 - For `h264` camera source
   ```bash
   /path/to/pi_webrtc --camera=v4l2:0 --v4l2_format=h264 --fps=30 --width=1280 --height=960 ...
   ```
   It's not available in `pi_webrtc`. I didn't implement H264 software decoding.
+
 - For `mjpeg` camera source
   ```bash
   /path/to/pi_webrtc --camera=v4l2:0 --v4l2_format=mjpeg --fps=30 --width=1280 --height=960 ...
@@ -165,6 +162,7 @@ Run without `--hw_accel`.
   ```
   It's suitable for most devices that do not support the V4L2 hardware encoder. 
   The `mjpeg` frames will be decoded into `yuv420` by `libyuv`. If WebRTC requires a lower resolution for live streaming, the scaling will also be handled by `libyuv`. The recording will use separate instances of the `OpenH264` encoder.
+
 - For `i420` camera source
   ```bash
   # use v4l2 camera
@@ -184,6 +182,20 @@ Run without `--hw_accel`.
 
 ## MQTT
 `pi_webrtc` registers itself with the `MQTT server` at the beginning and waits for the `app client` to send a request to initiate the connection. The diagram below shows how the connection process operates between the `app client`, `MQTT server`, and `pi_webrtc`. Assume that the `--uid` is set to `home-pi-5`, and `${mqttId}` is another random UID used to identify each MQTT connection.
+
+```bash
+/path/to/pi_webrtc --camera=libcamera:0 \
+  --fps=30 \
+  --width=1280 \
+  --height=960 \
+  --use_mqtt \
+  --mqtt_host=your.mqtt.cloud \
+  --mqtt_port=8883 \
+  --mqtt_username=hakunamatata \
+  --mqtt_password=Wonderful \
+  --uid=home-pi-5 \
+  --no_audio
+```
 
 ```mermaid
 sequenceDiagram
@@ -217,8 +229,17 @@ client ->pi_webrtc: connected
 
 ## WHEP
 
-You can play the video directly using a URL like `https://pi.example.net` without server registration.  
-This allows you to stream video like a traditional RTSP/RTMP stream using a simple URL, if your player supports WHEP.
+You can play the video directly using a URL like `https://your.ddns-to-pi.net` by [WHEP player](https://www.npmjs.com/package/@eyevinn/webrtc-player) without server registration. This allows you to stream video like a traditional RTSP/RTMP stream using a simple URL.
+Most of web require TLS/SSL, you might need [nginx proxy](https://github.com/TzuHuanTai/RaspberryPi-WebRTC/wiki/Advanced-Settings#whep-with-nginx-proxy). 
+
+```bash
+/path/to/pi_webrtc --camera=libcamera:0 \
+  --fps=30 --width=1280 \
+  --height=960 \
+  --use_whep \
+  --http_port=8080 \
+  --no_audio
+```
 
 ```mermaid
 sequenceDiagram
@@ -226,7 +247,7 @@ sequenceDiagram
     participant Client as WHEP Player
 
     Client->>Server: client's SDP/ICE
-    Note over Client, Server: POST to `https://pi.example.net`
+    Note over Client, Server: POST to `https://your.ddns-to-pi.net`
     Server->>Client: pi's SDP/ICE
     Note over Client, Server: 201 Created
 
