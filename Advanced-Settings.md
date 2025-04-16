@@ -187,7 +187,7 @@ http {
 
 - Run program
 ```console
-pi@home-pi-5:~ $ /path/to/pi_webrtc --camera=libcamera:0 --fps=30 --width=2560 --height=1440 --http_port=8080 --uid=home-pi-5 --no_audio
+pi@home-pi-5:~ $ /path/to/pi_webrtc --camera=libcamera:0 --fps=30 --width=2560 --height=1440 --use_whep --http_port=8080 --uid=home-pi-5 --no_audio
 ```
 
 - Play the stream via url in whep player
