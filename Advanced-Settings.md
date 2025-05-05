@@ -1,4 +1,5 @@
 # Outline
+- [Broadcasting Live Stream to 1,000 Viewers via SFU](#broadcasting-live-stream-to-1000-viewers-via-sfu)
 - [Using the Legacy V4L2 Driver](#using-the-legacy-v4l2-driver)
 - [Run as Linux Service](#run-as-linux-service)
 - [Recording](#recording)
@@ -6,6 +7,45 @@
 - [Virtual Camera](#virtual-camera)
 - [WHEP with Nginx proxy](#whep-with-nginx-proxy)
 - [Use WebRTC Camera in Home Assistant](#use-webrtc-camera-in-home-assistant)
+
+# Broadcasting Live Stream to 1,000 Viewers via SFU
+
+Use a WebSocket connection to the SFU server to let your Raspberry Pi broadcast a video stream to up to **1,000 concurrent viewers**, with better scalability.
+
+### Free Testing Servers
+
+| Host                      | API Key           |
+| ------------------------- | ----------------- |
+| `free1-api.picamera.live` | `APIz3LVTsM2bmNi` |
+| `free2-api.picamera.live` | `APImt9NH3jmLvVW` |
+| `free3-api.picamera.live` | `APIYaoxAY73uY46` |
+
+⚠️ Each server is limited to **5,000 minutes** and **50 GB** data transfer per month.
+For a dedicated environment, contact: `tzu.huan.tai@gmail.com`.
+
+
+### 1. Run on Raspberry Pi
+
+```bash
+/path/to/pi_webrtc --camera=libcamera:0 \
+    --fps=30 \
+    --width=1920 \
+    --height=1080 \
+    --uid=your-display-name \
+    --use_websocket \
+    --use_tls \
+    --ws_host=free1-api.picamera.live \
+    --ws_key=APIz3LVTsM2bmNi \
+    --ws_room=the-room-name
+```
+
+> `--uid`: unique user ID for the publisher (e.g. "camera123")    
+> `--ws_room`: shared room name for publisher/viewers
+
+### 2. View the Stream, anyone can join the room via:
+
+- [`picamera.js`](https://github.com/TzuHuanTai/picamera.js?tab=readme-ov-file#watch-videos-via-the-sfu-server)
+- Web demo: [https://app.picamera.live/room](https://app.picamera.live/room)
 
 # Using the Legacy V4L2 Driver
 
@@ -23,7 +63,18 @@
 
 Here is a example command for V4L2 camera:
 ```bash
-./pi_webrtc --camera=v4l2:0 --v4l2_format=h264 --fps=30 --width=1280 --height=960 --hw_accel --no_audio --mqtt_host=your.mqtt.cloud --mqtt_port=8883 --mqtt_username=hakunamatata --mqtt_password=Wonderful --uid=your-custom-uid
+./pi_webrtc --camera=v4l2:0 \
+    --uid=your-custom-uid \
+    --v4l2_format=mjpeg \
+    --fps=30 \
+    --width=1280 \
+    --height=960 \
+    --hw_accel \
+    --no_audio \
+    --mqtt_host=your.mqtt.cloud \
+    --mqtt_port=8883 \
+    --mqtt_username=hakunamatata \
+    --mqtt_password=Wonderful
 ```
 
 > [!CAUTION]
@@ -152,48 +203,48 @@ The concept is to read the raw video source from `/dev/video0` or your specific 
 
 - Browsers require WebRTC connections to be built only when the website is served over `https`, so `pi_webrtc` also needs to be served over `https`. Below is an `nginx.conf` example using **DDNS** and **Let's Encrypt**, assuming your `pi_webrtc` is running with the `--http_port=8080` flag and the hostname is `example.ddns.net`.
 
-```nginx
-http {
-    gzip on;
-    sendfile on;
-    tcp_nopush on;
-    types_hash_max_size 2048;
+    ```nginx
+    http {
+        gzip on;
+        sendfile on;
+        tcp_nopush on;
+        types_hash_max_size 2048;
 
-    include /etc/nginx/mime.types;
-    default_type application/octet-stream;
-    ssl_protocols TLSv1 TLSv1.1 TLSv1.2 TLSv1.3;
+        include /etc/nginx/mime.types;
+        default_type application/octet-stream;
+        ssl_protocols TLSv1 TLSv1.1 TLSv1.2 TLSv1.3;
 
-    access_log /var/log/nginx/access.log;
+        access_log /var/log/nginx/access.log;
 
-    server {
-        listen *:443 ssl;
-        listen [::]:443 ssl;
-        server_name example.ddns.net;
+        server {
+            listen *:443 ssl;
+            listen [::]:443 ssl;
+            server_name example.ddns.net;
 
-        ssl_certificate /etc/letsencrypt/live/example.ddns.net/fullchain.pem;
-        ssl_certificate_key /etc/letsencrypt/live/example.ddns.net/privkey.pem;
+            ssl_certificate /etc/letsencrypt/live/example.ddns.net/fullchain.pem;
+            ssl_certificate_key /etc/letsencrypt/live/example.ddns.net/privkey.pem;
 
-        location / {
-            proxy_pass http://127.0.0.1:8080;
-            proxy_http_version 1.1;
-            proxy_set_header Host $host;
-            proxy_set_header X-Real-IP $remote_addr;
-            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-            proxy_set_header X-Forwarded-Proto $scheme;
+            location / {
+                proxy_pass http://127.0.0.1:8080;
+                proxy_http_version 1.1;
+                proxy_set_header Host $host;
+                proxy_set_header X-Real-IP $remote_addr;
+                proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+                proxy_set_header X-Forwarded-Proto $scheme;
+            }
         }
     }
-}
-```
+    ```
 
 - Run program
-```console
-pi@home-pi-5:~ $ /path/to/pi_webrtc --camera=libcamera:0 --fps=30 --width=2560 --height=1440 --http_port=8080 --uid=home-pi-5 --no_audio
-```
+    ```console
+    pi@home-pi-5:~ $ /path/to/pi_webrtc --camera=libcamera:0 --fps=30 --width=2560 --height=1440 --http_port=8080 --uid=home-pi-5 --no_audio
+    ```
 
 - Play the stream via url in whep player
-```
-https://example.ddns.net/
-```
+    ```
+    https://example.ddns.net/
+    ```
 
 # Use WebRTC Camera in Home Assistant
 

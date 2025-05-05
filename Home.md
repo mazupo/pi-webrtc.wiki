@@ -28,35 +28,40 @@ Available flags for `pi_webrtc`:
 | Option           | Default                         | Description |
 |------------------|---------------------------------|-------------|
 | `-h`, `--help`   |                                 | Display help information about the available options. |
-| `--fps`          | `30`                            | Set the camera frame rate (frames per second). |
-| `--width`        | `640`                           | Set the camera frame width (in pixels). |
-| `--height`       | `480`                           | Set the camera frame height (in pixels). |
-| `--jpeg_quality` | `30`                            | Set the default quality of the snapshot and thumbnail image. |
-| `--rotation_angle` | `0`                            | Set the rotation angle of the frame (0, 90, 180, 270) via V4L2. |
+| `--camera`       | `libcamera:0`                   | Specify the camera using V4L2 or Libcamera. e.g. "libcamera:0" for Libcamera, "v4l2:0" for V4L2 at `/dev/video0`. |
+| `--v4l2_format`  | `mjpeg`                         | The input format (`i420`, `mjpeg`, `h264`) of the V4L2 camera. |
+| `--uid`          |                                 | The unique identifier string for the device. |
+| `--fps`          | `30`                            | Specify the camera frames per second. |
+| `--width`        | `640`                           | Set the camera frame width. |
+| `--height`       | `480`                           | Set the camera frame height. |
+| `--jpeg_quality` | `30`                            | Set the quality of the snapshot and thumbnail images. |
+| `--rotation_angle` | `0`                           | Set the rotation angle of the camera (0, 90, 180, 270). |
 | `--sample_rate`  | `44100`                         | Set the audio sample rate (in Hz). |
-| `--peer_timeout` | `10`                            | The connection timeout, in seconds, after receiving a remote offer. |
-| `--segment_duration` | `60`                        | The length (in seconds) of each MP4 recording. |
-| `--no_audio`     | `false`                         | Run without an audio source. |
+| `--no_audio`     | `false`                         | Runs without an audio source. |
 | `--hw_accel`     | `false`                         | Enable hardware acceleration by sharing DMA buffers between the decoder, scaler, and encoder to reduce CPU usage. |
-| `--fixed_resolution` | `false`                     | Disable adaptive resolution scaling and keep a fixed resolution. |
-| `--v4l2_format`  | `mjpeg`                         | Set the V4L2 input format (`i420`, `mjpeg`, `h264`) if supported by the camera. |
-| `--camera`       | `libcamera:0`                   | Specify the camera using V4L2 or Libcamera. Examples: "libcamera:0" for Libcamera, "v4l2:0" for V4L2 at `/dev/video0`. |
-| `--uid`          |                                 | Set the unique identifier string for the device. |
-| `--stun_url`     | `stun:stun.l.google.com:19302`  | Set the STUN server URL for WebRTC. Example: `stun:xxx.xxx.xxx`. |
-| `--turn_url`     |                                 | Set the TURN server URL for WebRTC. Example: `turn:xxx.xxx.xxx:3478?transport=tcp`. |
+| `--no_adaptive`  | `false`                         | Disable WebRTC's adaptive resolution scaling. When enabled, the output resolution will remain fixed regardless of network or device conditions. |
+| `--record_path`  |                                 | Set the path where recording video files will be saved. If the value is empty or unavailable, the recorder will not start. |
+| `--file_duration`| `60`                            | The length (in seconds) of each MP4 recording. |
+| `--peer_timeout` | `10`                            | The connection timeout (in seconds) after receiving a remote offer. |
+| `--stun_url`     | `stun:stun.l.google.com:19302`  | Set the STUN server URL for WebRTC. e.g. `stun:xxx.xxx.xxx`. |
+| `--turn_url`     |                                 | Set the TURN server URL for WebRTC. e.g. `turn:xxx.xxx.xxx:3478?transport=tcp`. |
 | `--turn_username`|                                 | Set the TURN server username for WebRTC authentication. |
 | `--turn_password`|                                 | Set the TURN server password for WebRTC authentication. |
-| `--record_path`  |                                 | Set the path where recording video files will be saved. If the value is empty or unavailable, the recorder will not start. |
 | `--use_mqtt`     | `false`                         | Use MQTT to exchange sdp and ice candidates. |
-| `--mqtt_port`    | `1883`                          | Set the MQTT server port. |
 | `--mqtt_host`    | `localhost`                     | Set the MQTT server host. |
+| `--mqtt_port`    | `1883`                          | Set the MQTT server port. |
 | `--mqtt_username`|                                 | Set the MQTT server username. |
 | `--mqtt_password`|                                 | Set the MQTT server password. |
-| `--use_whep`     | `false`                         | Use WHEP(HTTP) to exchange sdp and ice candidates. |
-| `--http_port`    | `8080`                          | Set the HTTP signaling port. |
+| `--use_whep`     | `false`                         | Use WHEP (WebRTC-HTTP Egress Protocol) to exchange SDP and ICE candidates. |
+| `--http_port`    | `8080`                          | Local HTTP server port to handle signaling when using WHEP. |
+| `--use_websocket`| `false`                         | Enables the WebSocket client to connect to the SFU server. |
+| `--use_tls`      | `false`                         | Use TLS for the WebSocket connection. Use it when connecting to a `wss://` URL. |
+| `--ws_host`      |                                 | The WebSocket host address of the SFU server. |
+| `--ws_room`      |                                 | The room name to join on the SFU server. |
+| `--ws_key`       |                                 | The API key used to authenticate with the SFU server. |
 
 > [!NOTE]
-> The `fps`, `width`, and `height` settings might be reduced in the live stream due to network or device performance issues if detected by WebRTC. However, the recording will always maintain the same `width` and `height`.
+> By default, WebRTC may dynamically reduce the streaming `fps`, `width`, or `height` based on network or device performance. However, video recording will always use the specified resolution regardless of adaptive adjustments.
 
 # Camera Mode
 There are two ways to read images from the camera. The `V4L2` only supports the v1 and v2 cameras and the HQ camera. After Camera Module 3, future updates will be based on `Libcamera`.
@@ -235,7 +240,8 @@ Most of web require TLS/SSL, you might need [nginx proxy](https://github.com/Tzu
 
 ```bash
 /path/to/pi_webrtc --camera=libcamera:0 \
-  --fps=30 --width=1280 \
+  --fps=30 \
+  --width=1280 \
   --height=960 \
   --use_whep \
   --http_port=8080 \
