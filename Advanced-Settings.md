@@ -237,9 +237,16 @@ The concept is to read the raw video source from `/dev/video0` or your specific 
     ```
 
 - Run program
-```console
-pi@home-pi-5:~ $ /path/to/pi_webrtc --camera=libcamera:0 --fps=30 --width=2560 --height=1440 --use_whep --http_port=8080 --uid=home-pi-5 --no_audio
-```
+    ```bash
+    /path/to/pi_webrtc --camera=libcamera:0 \
+        --uid=home-pi-5 \
+        --fps=30 \
+        --width=2560 \
+        --height=1440 \
+        --use_whep \
+        --http_port=8080 \
+        --no_audio
+    ```
 
 - Play the stream via url in whep player
     ```
@@ -279,9 +286,15 @@ This guide will walk you through setting up `WebRTC Camera` in Home Assistant an
 ### 5. Run `pi_webrtc` on Raspberry Pi
 
 - Use HTTP signaling `pi_webrtc` and execute the following command to start streaming video:
-   ```console
-   pi@home-pi-4b:~ $ /path/to/pi_webrtc --camera=libcamera:0 --fps=30 --width=1280 --height=720 --http_port=8080 --uid=home-pi-4b
-   ```
+    ```bash
+    /path/to/pi_webrtc --camera=libcamera:0 \
+        --uid=home-pi-4b \
+        --fps=30 \
+        --width=1280 \
+        --height=720 \
+        --use_whep \
+        --http_port=8080
+    ```
 - The output URL will be exposed on port `8080`, e.g., `http://192.156.4.35:8080`.
 
 ### 6. Display WebRTC Video in Home Assistant Dashboard
