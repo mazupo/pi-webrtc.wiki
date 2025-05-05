@@ -1,5 +1,5 @@
 # Outline
-- [Broadcasting Live Stream to 1,000 Viewers via SFU](#broadcasting-live-stream-to-1000-viewers-via-sfu)
+- [Broadcasting Live Stream to 1,000+ Viewers via SFU](#broadcasting-live-stream-to-1000-viewers-via-sfu)
 - [Using the Legacy V4L2 Driver](#using-the-legacy-v4l2-driver)
 - [Run as Linux Service](#run-as-linux-service)
 - [Recording](#recording)
@@ -8,9 +8,9 @@
 - [WHEP with Nginx proxy](#whep-with-nginx-proxy)
 - [Use WebRTC Camera in Home Assistant](#use-webrtc-camera-in-home-assistant)
 
-# Broadcasting Live Stream to 1,000 Viewers via SFU
+# Broadcasting Live Stream to 1,000+ Viewers via SFU
 
-Use a WebSocket connection to the SFU server to let your Raspberry Pi broadcast a video stream to up to **1,000 concurrent viewers**, with better scalability.
+Use a WebSocket connection to the SFU server to let your Raspberry Pi broadcast a video stream to up to **1,000+ concurrent viewers**, with better scalability.
 
 ### Free Testing Servers
 
@@ -20,9 +20,8 @@ Use a WebSocket connection to the SFU server to let your Raspberry Pi broadcast 
 | `free2-api.picamera.live` | `APImt9NH3jmLvVW` |
 | `free3-api.picamera.live` | `APIYaoxAY73uY46` |
 
-⚠️ Each server is limited to **5,000 minutes** and **50 GB** data transfer per month.
+⚠️ Each testing server supports up to 100 concurrent connections, with a monthly limit of 5,000 minutes and 50 GB total data transfer shared by all users.
 For a dedicated environment, contact: `tzu.huan.tai@gmail.com`.
-
 
 ### 1. Run on Raspberry Pi
 
