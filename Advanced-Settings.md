@@ -83,6 +83,10 @@ Here is a example command for V4L2 camera:
 
 ## 1. Run `pulseaudio` as system-wide daemon [[ref]](https://www.freedesktop.org/wiki/Software/PulseAudio/Documentation/User/SystemWide/):
 
+* Install `pulseaudio`
+    ```bash
+    sudo apt install pulseaudio
+    ```
 * Create a service file `/etc/systemd/system/pulseaudio.service`
     ```bash
     sudo nano /etc/systemd/system/pulseaudio.service
@@ -106,15 +110,11 @@ Here is a example command for V4L2 camera:
     ```bash
     echo 'autospawn = no' | sudo tee -a /etc/pulse/client.conf > /dev/null
     ```
-* Add root to the pulse group
+* Add root to the pulse group, enable the service and reboot
     ```bash
     sudo adduser root pulse-access
-    ```
-* Enable and start the Service
-    ```bash
-    sudo systemctl daemon-reload
     sudo systemctl enable pulseaudio.service
-    sudo systemctl start pulseaudio.service
+    sudo reboot
     ```
 
 ## 2. In order to run `pi_webrtc` and ensure it starts automatically on reboot:
@@ -165,6 +165,8 @@ Here is a example command for V4L2 camera:
     ```
 
 # Two-way communication
+
+Please run [`pulseaudio`](#1-run-pulseaudio-as-system-wide-daemon-ref) in background and remove the `--no_audio` flag.
 
 a microphone and speaker need to be added to the Pi. It's easier to plug in a USB mic/speaker. If you want to use GPIO, please follow the link below.
 
