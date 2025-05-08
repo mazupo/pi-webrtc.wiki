@@ -1,4 +1,4 @@
-This wiki provides comprehensive information on configuring and using the `pi_webrtc` for video streaming, along with detailed technical insights on encoders, signaling protocols, and recording options.
+This wiki provides comprehensive information on configuring and using the `pi-webrtc` for video streaming, along with detailed technical insights on encoders, signaling protocols, and recording options.
 
 # Outline
 - [Architecture](#architecture)
@@ -23,42 +23,60 @@ This wiki provides comprehensive information on configuring and using the `pi_we
 
 # Flags
 
-Available flags for `pi_webrtc`:
+Available flags for `pi-webrtc`:
 
-| Option           | Default                         | Description |
-|------------------|---------------------------------|-------------|
-| `-h`, `--help`   |                                 | Display help information about the available options. |
-| `--camera`       | `libcamera:0`                   | Specify the camera using V4L2 or Libcamera. e.g. "libcamera:0" for Libcamera, "v4l2:0" for V4L2 at `/dev/video0`. |
-| `--v4l2_format`  | `mjpeg`                         | The input format (`i420`, `mjpeg`, `h264`) of the V4L2 camera. |
-| `--uid`          |                                 | The unique identifier string for the device. |
-| `--fps`          | `30`                            | Specify the camera frames per second. |
-| `--width`        | `640`                           | Set the camera frame width. |
-| `--height`       | `480`                           | Set the camera frame height. |
-| `--jpeg_quality` | `30`                            | Set the quality of the snapshot and thumbnail images. |
-| `--rotation_angle` | `0`                           | Set the rotation angle of the camera (0, 90, 180, 270). |
-| `--sample_rate`  | `44100`                         | Set the audio sample rate (in Hz). |
-| `--no_audio`     | `false`                         | Runs without an audio source. |
-| `--hw_accel`     | `false`                         | Enable hardware acceleration by sharing DMA buffers between the decoder, scaler, and encoder to reduce CPU usage. |
-| `--no_adaptive`  | `false`                         | Disable WebRTC's adaptive resolution scaling. When enabled, the output resolution will remain fixed regardless of network or device conditions. |
-| `--record_path`  |                                 | Set the path where recording video files will be saved. If the value is empty or unavailable, the recorder will not start. |
-| `--file_duration`| `60`                            | The length (in seconds) of each MP4 recording. |
-| `--peer_timeout` | `10`                            | The connection timeout (in seconds) after receiving a remote offer. |
-| `--stun_url`     | `stun:stun.l.google.com:19302`  | Set the STUN server URL for WebRTC. e.g. `stun:xxx.xxx.xxx`. |
-| `--turn_url`     |                                 | Set the TURN server URL for WebRTC. e.g. `turn:xxx.xxx.xxx:3478?transport=tcp`. |
-| `--turn_username`|                                 | Set the TURN server username for WebRTC authentication. |
-| `--turn_password`|                                 | Set the TURN server password for WebRTC authentication. |
-| `--use_mqtt`     | `false`                         | Use MQTT to exchange sdp and ice candidates. |
-| `--mqtt_host`    | `localhost`                     | Set the MQTT server host. |
-| `--mqtt_port`    | `1883`                          | Set the MQTT server port. |
-| `--mqtt_username`|                                 | Set the MQTT server username. |
-| `--mqtt_password`|                                 | Set the MQTT server password. |
-| `--use_whep`     | `false`                         | Use WHEP (WebRTC-HTTP Egress Protocol) to exchange SDP and ICE candidates. |
-| `--http_port`    | `8080`                          | Local HTTP server port to handle signaling when using WHEP. |
-| `--use_websocket`| `false`                         | Enables the WebSocket client to connect to the SFU server. |
-| `--use_tls`      | `false`                         | Use TLS for the WebSocket connection. Use it when connecting to a `wss://` URL. |
-| `--ws_host`      |                                 | The WebSocket host address of the SFU server. |
-| `--ws_room`      |                                 | The room name to join on the SFU server. |
-| `--ws_key`       |                                 | The API key used to authenticate with the SFU server. |
+| Option              | Default                         | Description |
+|---------------------|---------------------------------|-------------|
+| `-h`, `--help`      |                                 | Display the help message. |
+| `--camera`          | `libcamera:0`                   | Specify the camera using V4L2 or Libcamera. e.g. "libcamera:0" for Libcamera, "v4l2:0" for V4L2 at `/dev/video0`. |
+| `--v4l2-format`     | `mjpeg`                         | The input format (`i420`, `mjpeg`, `h264`) of the V4L2 camera. |
+| `--uid`             |                                 | The unique id to identify the device. |
+| `--fps`             | `30`                            | Specify the camera frames per second. |
+| `--width`           | `640`                           | Set camera frame width. |
+| `--height`          | `480`                           | Set camera frame height. |
+| `--rotation`        | `0`                             | Set the rotation angle of the camera (0, 90, 180, 270). |
+| `--sample-rate`     | `44100`                         | Set the audio sample rate (in Hz). |
+| `--no-audio`        | `false`                         | Runs without audio source. |
+| `--sharpness`       | `1.0`                           | Adjust the sharpness of the libcamera output in range 0.0 to 15.99. |
+| `--contrast`        | `1.0`                           | Adjust the contrast of the libcamera output in range 0.0 to 15.99. |
+| `--brightness`      | `0.0`                           | Adjust the brightness of the libcamera output in range -1.0 to 1.0. |
+| `--saturation`      | `1.0`                           | Adjust the saturation of the libcamera output in range 0.0 to 15.99. |
+| `--ev`              | `0.0`                           | Set the EV (exposure value compensation) in range -10.0 to 10.0. |
+| `--shutter`         | `0`                             | Set manual shutter speed in microseconds (0 = auto). |
+| `--gain`            | `1.0`                           | Set manual analog gain (0 = auto). |
+| `--metering`        | `centre`                        | Metering mode: centre, spot, average, custom. |
+| `--exposure`        | `normal`                        | Exposure mode: normal, sport, short, long, custom. |
+| `--awb`             | `auto`                          | AWB mode: auto, incandescent, tungsten, fluorescent, indoor, daylight, cloudy, custom. |
+| `--awbgains`        | `1.0,1.0`                       | Custom AWB gains as comma-separated Red, Blue values. e.g. '1.2,1.5'. |
+| `--denoise`         | `auto`                          | Denoise mode: off, cdn_off, cdn_fast, cdn_hq, auto. |
+| `--tuning-file`     |                                 | Name of camera tuning file to use, omit this option for libcamera default behaviour. |
+| `--autofocus-mode`  | `default`                       | Autofocus mode: default, manual, auto, continuous. |
+| `--autofocus-range` | `normal`                        | Autofocus range: normal, macro, full. |
+| `--autofocus-speed` | `normal`                        | Autofocus speed: normal, fast. |
+| `--autofocus-window`| `0.0,0.0,1.0,1.0`               | Autofocus window as x,y,width,height. e.g. '0.3,0.3,0.4,0.4'. |
+| `--lens-position`   | `default`                       | Set the lens to a particular focus position, \"0\" moves the lens to infinity, or \"default\" for the hyperfocal distance. |
+| `--record-path`     |                                 | Set the path where recording video files will be saved. If the value is empty or unavailable, the recorder will not start. |
+| `--file-duration`   | `60`                            | The length (in seconds) of each MP4 recording. |
+| `--jpeg-quality`    | `30`                            | Set the quality of the snapshot and thumbnail images in range 0 to 100. |
+| `--peer-timeout`    | `10`                            | The connection timeout (in seconds) after receiving a remote offer. |
+| `--hw-accel`        | `false`                         | Enable hardware acceleration by sharing DMA buffers between the decoder, scaler, and encoder to reduce CPU usage. |
+| `--no-adaptive`     | `false`                         | Disable WebRTC's adaptive resolution scaling. When enabled, the output resolution will remain fixed regardless of network or device conditions. |
+| `--stun-url`        | `stun:stun.l.google.com:19302`  | Set the STUN server URL for WebRTC. e.g. `stun:xxx.xxx.xxx`. |
+| `--turn-url`        |                                 | Set the TURN server URL for WebRTC. e.g. `turn:xxx.xxx.xxx:3478?transport=tcp`. |
+| `--turn-username`   |                                 | Set the TURN server username for WebRTC authentication. |
+| `--turn-password`   |                                 | Set the TURN server password for WebRTC authentication. |
+| `--use-mqtt`        | `false`                         | Use MQTT to exchange sdp and ice candidates. |
+| `--mqtt-host`       | `localhost`                     | Set the MQTT server host. |
+| `--mqtt-port`       | `1883`                          | Set the MQTT server port. |
+| `--mqtt-username`   |                                 | Set the MQTT server username. |
+| `--mqtt-password`   |                                 | Set the MQTT server password. |
+| `--use-whep`        | `false`                         | Use WHEP (WebRTC-HTTP Egress Protocol) to exchange SDP and ICE candidates. |
+| `--http-port`       | `8080`                          | Local HTTP server port to handle signaling when using WHEP. |
+| `--use-websocket`   | `false`                         | Enables the WebSocket client to connect to the SFU server. |
+| `--use-tls`         | `false`                         | Use TLS for the WebSocket connection. Use it when connecting to a `wss://` URL. |
+| `--ws-host`         |                                 | The WebSocket host address of the SFU server. |
+| `--ws-room`         |                                 | The room name to join on the SFU server. |
+| `--ws-key`          |                                 | The API key used to authenticate with the SFU server. |
 
 > [!NOTE]
 > By default, WebRTC may dynamically reduce the streaming `fps`, `width`, or `height` based on network or device performance. However, video recording will always use the specified resolution regardless of adaptive adjustments.
@@ -81,7 +99,7 @@ Set `camera_auto_detect=0` in order to read CSI camera by V4L2. The size of `gpu
 This is the Raspberry Pi officially recommended way to read the camera.
 
 Use the default setting `camera_auto_detect=1` in `/boot/firmware/config.txt`. 
-In this project, Libcamera only provides the `yuv420` format, and the `--v4l2_format` flags will be disabled.
+In this project, Libcamera only provides the `yuv420` format, and the `--v4l2-format` flags will be disabled.
 Since `yuv420` is an uncompressed format, you should check the bandwidth of the CSI/USB interface to ensure the camera can handle high resolution and frame rate images. 
 Each MIPI lane provides 1.5 Gbps bandwidth on the Pi 5, but each MIPI lane provides 1 Gbps on earlier models. [[ref](https://datasheets.raspberrypi.com/rpi5/raspberry-pi-5-product-brief.pdf)]
 
@@ -97,7 +115,7 @@ YUV 4:2:0 need 12 bits/pixel. 4Kp60 = 3840 x 2160 x 60 x 12 = 5.56 Gbps.
 | Bandwith | 5.56 Gbps | 2.78 Gbps | 1.39 Gbps | 0.70 Gbps | 
 
 # Encoding Mode
-The encoder used in WebRTC depends on whether the `--hw_accel` flag is set and the SDP context offered by the client. I recommend running `v4l2-ctl -d /dev/video0 --list-formats-ext` to check which formats your camera supports before specifying the V4L2 source format, allowing you to choose the most suitable encoding mode.
+The encoder used in WebRTC depends on whether the `--hw-accel` flag is set and the SDP context offered by the client. I recommend running `v4l2-ctl -d /dev/video0 --list-formats-ext` to check which formats your camera supports before specifying the V4L2 source format, allowing you to choose the most suitable encoding mode.
 
 Hardware H264 encoding is only available on the Raspberry Pi 3, 4, and Zero 2. The Raspberry Pi 5 no longer supports the hardware encoder. For other single-board computers, such as Radxa, Odroid, etc., H264 hardware encoding may be supported according to their specifications. However, if their codecs do not implement the V4L2 driver, it is recommended to use [Software encoding](#software-h264vp8vp9av1) instead. The Raspberry Pi codec device files are located at [[ref](https://github.com/raspberrypi/documentation/blob/develop/documentation/asciidoc/computers/camera/v4l2.adoc)]:
 | Codec   | Location       |
@@ -108,22 +126,22 @@ Hardware H264 encoding is only available on the Raspberry Pi 3, 4, and Zero 2. T
 
 ## Hardware (V4L2 H264)
 
-`pi_webrtc` only list `H264` codecs in the `SDP` while running with the `--hw_accel` flag.
+`pi-webrtc` only list `H264` codecs in the `SDP` while running with the `--hw-accel` flag.
 
 - For `h264` camera source
   ```bash
-  /path/to/pi_webrtc --camera=v4l2:0 --v4l2_format=h264 --fps=30 --width=1280 --height=960 --hw_accel ...
+  /path/to/pi-webrtc --camera=v4l2:0 --v4l2-format=h264 --fps=30 --width=1280 --height=960 --hw-accel ...
   ```
   ```mermaid
   graph LR
   A(Camera) -- h264 --> B(hw decoder) -- yuv420 --> C(hw scaler) --yuv420--> D(hw encoder) --h264-->E(webrtc client)
   A --h264--> F(mp4)
   ```
-  This command grabs the `h264` stream directly from the camera and uses the hardware decoder to convert it to `yuv420`. If WebRTC detects network or device performance issues, the hardware scaler will automatically adjust by scaling down the decoded `yuv420` frame resolution, and vice versa when conditions improve. When the resolution changes, the hardware encoder will be reset to match the new resolution. All frame data is transferred via DMA (zero-copy) between hardware codecs. Furthermore, if the `--record_path` flag is set (enabling recording), the `h264` packets from the camera are directly copied into MP4 files.
+  This command grabs the `h264` stream directly from the camera and uses the hardware decoder to convert it to `yuv420`. If WebRTC detects network or device performance issues, the hardware scaler will automatically adjust by scaling down the decoded `yuv420` frame resolution, and vice versa when conditions improve. When the resolution changes, the hardware encoder will be reset to match the new resolution. All frame data is transferred via DMA (zero-copy) between hardware codecs. Furthermore, if the `--record-path` flag is set (enabling recording), the `h264` packets from the camera are directly copied into MP4 files.
 
 - For `mjpeg` camera source
   ```bash
-  /path/to/pi_webrtc --camera=v4l2:0 --v4l2_format=mjpeg --fps=30 --width=1280 --height=960 --hw_accel ...
+  /path/to/pi-webrtc --camera=v4l2:0 --v4l2-format=mjpeg --fps=30 --width=1280 --height=960 --hw-accel ...
   ```
   ```mermaid
   graph LR
@@ -135,10 +153,10 @@ Hardware H264 encoding is only available on the Raspberry Pi 3, 4, and Zero 2. T
 - For `i420` camera source
   ```bash
   # use v4l2 camera
-  /path/to/pi_webrtc --camera=v4l2:0 --v4l2_format=i420 --fps=30 --width=1280 --height=960 --hw_accel ...
+  /path/to/pi-webrtc --camera=v4l2:0 --v4l2-format=i420 --fps=30 --width=1280 --height=960 --hw-accel ...
 
   # use libcamera
-  /path/to/pi_webrtc --camera=libcamera:0 --fps=30 --width=1280 --height=960 --hw_accel ...
+  /path/to/pi-webrtc --camera=libcamera:0 --fps=30 --width=1280 --height=960 --hw-accel ...
   ```
   ```mermaid
   graph LR
@@ -149,17 +167,17 @@ Hardware H264 encoding is only available on the Raspberry Pi 3, 4, and Zero 2. T
 
 ## Software (H264/VP8/VP9/AV1)
 
-`pi_webrtc` will list all `H264`, `VP8`, `VP9` and `AV1` codecs in the `SDP` while running without the `--hw_accel` flag. The encoder used depends on the `SDP` provided by the client. For example, if the client's `SDP` only includes H264, WebRTC will use the `H264` encoder for live streaming. Make sure the client's `SDP` contains the only codec you want to use."
+`pi-webrtc` will list all `H264`, `VP8`, `VP9` and `AV1` codecs in the `SDP` while running without the `--hw-accel` flag. The encoder used depends on the `SDP` provided by the client. For example, if the client's `SDP` only includes H264, WebRTC will use the `H264` encoder for live streaming. Make sure the client's `SDP` contains the only codec you want to use."
 
 - For `h264` camera source
   ```bash
-  /path/to/pi_webrtc --camera=v4l2:0 --v4l2_format=h264 --fps=30 --width=1280 --height=960 ...
+  /path/to/pi-webrtc --camera=v4l2:0 --v4l2-format=h264 --fps=30 --width=1280 --height=960 ...
   ```
-  It's not available in `pi_webrtc`. I didn't implement H264 software decoding.
+  It's not available in `pi-webrtc`. I didn't implement H264 software decoding.
 
 - For `mjpeg` camera source
   ```bash
-  /path/to/pi_webrtc --camera=v4l2:0 --v4l2_format=mjpeg --fps=30 --width=1280 --height=960 ...
+  /path/to/pi-webrtc --camera=v4l2:0 --v4l2-format=mjpeg --fps=30 --width=1280 --height=960 ...
   ```
   ```mermaid
   graph LR
@@ -172,10 +190,10 @@ Hardware H264 encoding is only available on the Raspberry Pi 3, 4, and Zero 2. T
 - For `i420` camera source
   ```bash
   # use v4l2 camera
-  /path/to/pi_webrtc --camera=v4l2:0 --v4l2_format=i420 --fps=30 --width=1280 --height=960  ...
+  /path/to/pi-webrtc --camera=v4l2:0 --v4l2-format=i420 --fps=30 --width=1280 --height=960  ...
 
   # use libcamera
-  /path/to/pi_webrtc --camera=libcamera:0 --fps=30 --width=1280 --height=960 ...
+  /path/to/pi-webrtc --camera=libcamera:0 --fps=30 --width=1280 --height=960 ...
   ```
   ```mermaid
   graph LR
@@ -187,50 +205,50 @@ Hardware H264 encoding is only available on the Raspberry Pi 3, 4, and Zero 2. T
 # Signaling
 
 ## MQTT
-`pi_webrtc` registers itself with the `MQTT server` at the beginning and waits for the `app client` to send a request to initiate the connection. The diagram below shows how the connection process operates between the `app client`, `MQTT server`, and `pi_webrtc`. Assume that the `--uid` is set to `home-pi-5`, and `${mqttId}` is another random UID used to identify each MQTT connection.
+`pi-webrtc` registers itself with the `MQTT server` at the beginning and waits for the `app client` to send a request to initiate the connection. The diagram below shows how the connection process operates between the `app client`, `MQTT server`, and `pi-webrtc`. Assume that the `--uid=home-pi-5`, and `${mqttId}` is another random UID used to identify each MQTT connection.
 
 ```bash
-/path/to/pi_webrtc --camera=libcamera:0 \
+/path/to/pi-webrtc --camera=libcamera:0 \
   --fps=30 \
   --width=1280 \
   --height=960 \
-  --use_mqtt \
-  --mqtt_host=your.mqtt.cloud \
-  --mqtt_port=8883 \
-  --mqtt_username=hakunamatata \
-  --mqtt_password=Wonderful \
+  --use-mqtt \
+  --mqtt-host=your.mqtt.cloud \
+  --mqtt-port=8883 \
+  --mqtt-username=hakunamatata \
+  --mqtt-password=Wonderful \
   --uid=home-pi-5 \
-  --no_audio
+  --no-audio
 ```
 
 ```mermaid
 sequenceDiagram
-Note over pi_webrtc, mqtt server: sub: home-pi-5/sdp/+/offer<br>sub: home-pi-5/ice/+/offer
+Note over pi-webrtc, mqtt server: sub: home-pi-5/sdp/+/offer<br>sub: home-pi-5/ice/+/offer
 
-client--> pi_webrtc: start connecting
+client--> pi-webrtc: start connecting
 
 Note over client, mqtt server: sub: home-pi-5/sdp/${mqttId}<br>sub: home-pi-5/ice/${mqttId}
 
 client ->> mqtt server: client's SDP
 Note over client, mqtt server: pub: home-pi-5/sdp/${mqttId}/offer
 
-mqtt server ->> pi_webrtc: client's SDP
+mqtt server ->> pi-webrtc: client's SDP
 
-pi_webrtc ->> mqtt server : pi's SDP
-Note over pi_webrtc, mqtt server: pub: home-pi-5/sdp/${mqttId}
+pi-webrtc ->> mqtt server : pi's SDP
+Note over pi-webrtc, mqtt server: pub: home-pi-5/sdp/${mqttId}
 
 mqtt server ->> client: pi's SDP
 
 client ->> mqtt server: client's ICE
 Note over client, mqtt server: pub: home-pi-5/ice/${mqttId}/offer
 
-mqtt server ->> pi_webrtc: client's ICE
+mqtt server ->> pi-webrtc: client's ICE
 
-pi_webrtc ->> mqtt server : pi's ICE
-Note over pi_webrtc, mqtt server: pub: home-pi-5/ice/${mqttId}
+pi-webrtc ->> mqtt server : pi's ICE
+Note over pi-webrtc, mqtt server: pub: home-pi-5/ice/${mqttId}
 
 mqtt server ->> client: pi's ICE
-client ->pi_webrtc: connected
+client ->pi-webrtc: connected
 ```
 
 ## WHEP
@@ -239,19 +257,19 @@ You can play the video directly using a URL like `https://your.ddns-to-pi.net` b
 Most of web require TLS/SSL, you might need [nginx proxy](https://github.com/TzuHuanTai/RaspberryPi-WebRTC/wiki/Advanced-Settings#whep-with-nginx-proxy). 
 
 ```bash
-/path/to/pi_webrtc --camera=libcamera:0 \
+/path/to/pi-webrtc --camera=libcamera:0 \
   --fps=30 \
   --width=1280 \
   --height=960 \
-  --use_whep \
-  --http_port=8080 \
+  --use-whep \
+  --http-port=8080 \
   --uid=home-pi-5 \
-  --no_audio
+  --no-audio
 ```
 
 ```mermaid
 sequenceDiagram
-    participant Server as pi_webrtc
+    participant Server as pi-webrtc
     participant Client as WHEP Player
 
     Client->>Server: client's SDP/ICE

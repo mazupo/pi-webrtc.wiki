@@ -26,20 +26,20 @@ For a dedicated environment, contact: `tzu.huan.tai@gmail.com`.
 ### 1. Run on Raspberry Pi
 
 ```bash
-/path/to/pi_webrtc --camera=libcamera:0 \
+/path/to/pi-webrtc --camera=libcamera:0 \
     --fps=30 \
     --width=1920 \
     --height=1080 \
     --uid=your-display-name \
-    --use_websocket \
-    --use_tls \
-    --ws_host=free1-api.picamera.live \
-    --ws_key=APIz3LVTsM2bmNi \
-    --ws_room=the-room-name
+    --use-websocket \
+    --use-tls \
+    --ws-host=free1-api.picamera.live \
+    --ws-key=APIz3LVTsM2bmNi \
+    --ws-room=the-room-name
 ```
 
 > `--uid`: unique user ID for the publisher (e.g. "camera123")    
-> `--ws_room`: shared room name for publisher/viewers
+> `--ws-room`: shared room name for publisher/viewers
 
 ### 2. View the Stream, anyone can join the room via:
 
@@ -62,18 +62,18 @@ For a dedicated environment, contact: `tzu.huan.tai@gmail.com`.
 
 Here is a example command for V4L2 camera:
 ```bash
-./pi_webrtc --camera=v4l2:0 \
+./pi-webrtc --camera=v4l2:0 \
     --uid=your-custom-uid \
-    --v4l2_format=mjpeg \
+    --v4l2-format=mjpeg \
     --fps=30 \
     --width=1280 \
     --height=960 \
-    --hw_accel \
-    --no_audio \
-    --mqtt_host=your.mqtt.cloud \
-    --mqtt_port=8883 \
-    --mqtt_username=hakunamatata \
-    --mqtt_password=Wonderful
+    --hw-accel \
+    --no-audio \
+    --mqtt-host=your.mqtt.cloud \
+    --mqtt-port=8883 \
+    --mqtt-username=hakunamatata \
+    --mqtt-password=Wonderful
 ```
 
 > [!CAUTION]
@@ -117,7 +117,7 @@ Here is a example command for V4L2 camera:
     sudo reboot
     ```
 
-## 2. In order to run `pi_webrtc` and ensure it starts automatically on reboot:
+## 2. In order to run `pi-webrtc` and ensure it starts automatically on reboot:
 
 * Create a service file `/etc/systemd/system/pi-webrtc.service`
     ```bash
@@ -132,7 +132,7 @@ Here is a example command for V4L2 camera:
     [Service]
     Type=simple
     WorkingDirectory=/path/to
-    ExecStart=/path/to/pi_webrtc --camera=libcamera:0 --fps=30 --width=1280 --height=960 --uid=your_uid --hw_accel --mqtt_host=example.s1.eu.hivemq.cloud --mqtt_port=8883 --mqtt_username=hakunamatata --mqtt_password=wonderful
+    ExecStart=/path/to/pi-webrtc --camera=libcamera:0 --fps=30 --width=1280 --height=960 --uid=your-uid --hw-accel --mqtt-host=example.s1.eu.hivemq.cloud --mqtt-port=8883 --mqtt-username=hakunamatata --mqtt-password=wonderful
     Restart=always
     RestartSec=10
 
@@ -159,14 +159,14 @@ Here is a example command for V4L2 camera:
     echo '/mnt/ext_disk -fstype=auto,nofail,nodev,nosuid,noatime,async,umask=000 :/dev/sda1' | sudo tee -a /etc/auto.usb > /dev/null
     sudo systemctl restart autofs
     ```
-* Add `--record_path` followed by the path to the disk, as shown in the command below.
+* Add `--record-path` followed by the path to the disk, as shown in the command below.
     ```bash
-    /path/to/pi_webrtc ... --record_path=/mnt/ext_disk/video
+    /path/to/pi-webrtc ... --record-path=/mnt/ext_disk/video
     ```
 
 # Two-way communication
 
-Please run [`pulseaudio`](#1-run-pulseaudio-as-system-wide-daemon-ref) in background and remove the `--no_audio` flag.
+Please run [`pulseaudio`](#1-run-pulseaudio-as-system-wide-daemon-ref) in background and remove the `--no-audio` flag.
 
 a microphone and speaker need to be added to the Pi. It's easier to plug in a USB mic/speaker. If you want to use GPIO, please follow the link below.
 
@@ -197,12 +197,12 @@ The concept is to read the raw video source from `/dev/video0` or your specific 
 
     Read the virtual device `/dev/video16` and formats.
     ```bash
-    /path/to/pi_webrtc --camera=v4l2:16 --fps=30 --width=1280 --height=720 --v4l2_format=i420 ...
+    /path/to/pi-webrtc --camera=v4l2:16 --fps=30 --width=1280 --height=720 --v4l2-format=i420 ...
     ```
 
 # WHEP with Nginx proxy
 
-- Browsers require WebRTC connections to be built only when the website is served over `https`, so `pi_webrtc` also needs to be served over `https`. Below is an `nginx.conf` example using **DDNS** and **Let's Encrypt**, assuming your `pi_webrtc` is running with the `--http_port=8080` flag and the hostname is `example.ddns.net`.
+- Browsers require WebRTC connections to be built only when the website is served over `https`, so `pi-webrtc` also needs to be served over `https`. Below is an `nginx.conf` example using **DDNS** and **Let's Encrypt**, assuming your `pi-webrtc` is running with the `--http-port=8080` flag and the hostname is `example.ddns.net`.
 
     ```nginx
     http {
@@ -239,14 +239,14 @@ The concept is to read the raw video source from `/dev/video0` or your specific 
 
 - Run program
     ```bash
-    /path/to/pi_webrtc --camera=libcamera:0 \
+    /path/to/pi-webrtc --camera=libcamera:0 \
         --uid=home-pi-5 \
         --fps=30 \
         --width=2560 \
         --height=1440 \
-        --use_whep \
-        --http_port=8080 \
-        --no_audio
+        --use-whep \
+        --http-port=8080 \
+        --no-audio
     ```
 
 - Play the stream via url in whep player
@@ -256,7 +256,7 @@ The concept is to read the raw video source from `/dev/video0` or your specific 
 
 # Use WebRTC Camera in Home Assistant
 
-This guide will walk you through setting up `WebRTC Camera` in Home Assistant and streaming live video using `pi_webrtc` on a Raspberry Pi.
+This guide will walk you through setting up `WebRTC Camera` in Home Assistant and streaming live video using `pi-webrtc` on a Raspberry Pi.
 
 ### 1. Prepare the Environment
 
@@ -284,19 +284,19 @@ This guide will walk you through setting up `WebRTC Camera` in Home Assistant an
 
   ![Screenshot 2025-02-03 045243](https://github.com/user-attachments/assets/d8ba49e6-7de3-4144-88f7-3f066f4ed393)
 
-### 5. Run `pi_webrtc` on Raspberry Pi
+### 5. Run `pi-webrtc` on Raspberry Pi
 
-- Use HTTP signaling `pi_webrtc` and execute the following command to start streaming video:
+- Use HTTP signaling `pi-webrtc` and execute the following command to start streaming video:
     ```bash
-    /path/to/pi_webrtc --camera=libcamera:0 \
+    /path/to/pi-webrtc --camera=libcamera:0 \
         --uid=home-pi-4b \
         --fps=30 \
         --width=1280 \
         --height=720 \
-        --use_whep \
-        --http_port=8080
+        --use-whep \
+        --http-port=8080
     ```
-- The output URL will be exposed on port `8080`, e.g., `http://192.156.4.35:8080`.
+- The output URL will be exposed on port `8080`, e.g., `http://192.168.4.35:8080`.
 
 ### 6. Display WebRTC Video in Home Assistant Dashboard
 
