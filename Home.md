@@ -14,6 +14,7 @@ This wiki provides comprehensive information on configuring and using the `pi-we
   - [WHEP](#whep)
 - [Recording](#recording)
 - [Misc](#misc)
+  - [Make Timelapse Video from .jpg Files](#make-timelapse-video-from-jpg-files)
   - [Useful Commands](#useful-commands)
   - [Use the Eclipse Mosquitto debian repository](#use-the-eclipse-mosquitto-debian-repository)
 
@@ -290,6 +291,36 @@ The video files will be recorded every minute, and each video file will generate
 | Audio | AAC     |
 
 # Misc
+
+## Make Timelapse Video from .jpg Files
+
+This will create a 30fps MP4 timelapse video from all `.jpg` images under a specific folder, including subfolders.
+
+### 1. Generate the file list
+
+Use `find` and `sed` to recursively list all `.jpg` files and format them in a way that `ffmpeg` expects (`file '...'` per line):
+
+```bash
+find /mnt/ext_disk/video/20250509/ -type f -iname "*.jpg" | sort | sed "s/^/file '/; s/$/'/" > file_list.txt
+```
+
+> This ensures all files are listed in order and quoted properly (required by `ffmpeg -f concat`).
+
+---
+
+### 2. Create the timelapse video with ffmpeg
+
+```bash
+ffmpeg -f concat -safe 0 -i file_list.txt -r 30 -c:v libx264 -pix_fmt yuv420p timelapse.mp4
+```
+
+- `-f concat`: Tells ffmpeg to read input from the list file.
+- `-safe 0`: Allows using absolute paths.
+- `-r 30`: Sets the output frame rate to 30fps.
+- `-c:v libx264`: Encodes the video with H.264 codec.
+- `-pix_fmt yuv420p`: Ensures compatibility with most players (e.g., browsers, mobile devices).
+
+The result will be saved as `timelapse.mp4` in the current directory.
 
 ## Useful Commands
 
