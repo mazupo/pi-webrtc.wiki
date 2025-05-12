@@ -249,7 +249,7 @@ The concept is to read the raw video source from `/dev/video0` or your specific 
         --no-audio
     ```
 
-- Play the stream via url in whep player
+- Play the stream via url in [demo](https://webrtc.player.eyevinn.technology/) whep player
     ```
     https://example.ddns.net/
     ```
