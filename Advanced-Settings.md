@@ -253,7 +253,7 @@ The concept is to read the raw video source from `/dev/video0` or your specific 
     ```
     https://example.ddns.net/
     ```
-
+    ![image](https://github.com/user-attachments/assets/c7052cdb-87fe-4117-8b98-7a970005f98b)
 # Use WebRTC Camera in Home Assistant
 
 This guide will walk you through setting up `WebRTC Camera` in Home Assistant and streaming live video using `pi-webrtc` on a Raspberry Pi.
