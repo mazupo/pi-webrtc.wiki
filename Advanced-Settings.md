@@ -1,14 +1,15 @@
 # Outline
-- [Broadcasting Live Stream to 1,000+ Viewers via SFU](#broadcasting-live-stream-to-1000-viewers-via-sfu)
-- [Using the Legacy V4L2 Driver](#using-the-legacy-v4l2-driver)
-- [Run as Linux Service](#run-as-linux-service)
+- [Broadcasting a Live Stream to 1,000+ Viewers via SFU](#broadcasting-a-live-stream-to-1000-viewers-via-sfu)
+- [Using the V4L2 Driver](#using-the-legacy-v4l2-driver)
+- [Running as a Linux Service](#running-as-a-linux-service)
 - [Recording](#recording)
-- [Two-way communication](#two-way-communication)
-- [Virtual Camera](#virtual-camera)
+- [Two-way Audio Communication](#two-way-audio-communication)
+- [Two-way DataChannel Messaging](#two-way-datachannel-messaging)
+- [Stream AI or Any Custom Feed to a Virtual Camera](#stream-ai-or-any-custom-feed-to-a-virtual-camera)
 - [WHEP with Nginx proxy](#whep-with-nginx-proxy)
-- [Use WebRTC Camera in Home Assistant](#use-webrtc-camera-in-home-assistant)
+- [Using the WebRTC Camera in Home Assistant](#using-the-webrtc-camera-in-home-assistant)
 
-# Broadcasting Live Stream to 1,000+ Viewers via SFU
+# Broadcasting a Live Stream to 1,000+ Viewers via SFU
 
 Use a WebSocket connection to the SFU server to let your Raspberry Pi broadcast a video stream to up to **1,000+ concurrent viewers**, with better scalability.
 
@@ -46,40 +47,41 @@ For a dedicated environment, contact: `tzu.huan.tai@gmail.com`.
 - [`picamera.js`](https://github.com/TzuHuanTai/picamera.js?tab=readme-ov-file#watch-videos-via-the-sfu-server)
 - Web demo: [https://app.picamera.live/room](https://app.picamera.live/room)
 
-# Using the Legacy V4L2 Driver
+# Using the V4L2 Driver
 
-* Modify `/boot/firmware/config.txt`:
+1. Modify `/boot/firmware/config.txt`:
     ```ini
     # camera_auto_detect=1  # Default setting
-    camera_auto_detect=0    # Read camera by v4l2
-    start_x=1               # Enable hardware-accelerated
-    gpu_mem=128             # Adjust based on resolution; use 256MB for 1080p and higher.
+    camera_auto_detect=0    # Turn off default libcamera
+    start_x=1               # Includes additional codecs
+    gpu_mem=128             # Adjust based on resolution (256MB for 1080p). The option is not valid for bookworm.
     ```
 
 > [!TIP]
-> **How do I know if I should choose V4L2 or Libcamera for my camera?**<br/>
-> V4L2 is typically used with older cameras that don’t require specific drivers. In general, the USB camera will be detected as a v4l2 device while using default setting. Camera Module v3 only read via Libcamera. If you are unsure, start with **Libcamera**.
+> **Not sure whether to use V4L2 or Libcamera?**<br/>
+> V4L2 is typically used with older or generic USB cameras that don’t require special drivers. Most USB cameras will be detected as V4L2 devices by default. In contrast, Camera Module v3 only works with Libcamera. If you're unsure, start with Libcamera.
 
-Here is a example command for V4L2 camera:
-```bash
-./pi-webrtc --camera=v4l2:0 \
-    --uid=your-custom-uid \
-    --v4l2-format=mjpeg \
-    --fps=30 \
-    --width=1280 \
-    --height=960 \
-    --hw-accel \
-    --no-audio \
-    --mqtt-host=your.mqtt.cloud \
-    --mqtt-port=8883 \
-    --mqtt-username=hakunamatata \
-    --mqtt-password=Wonderful
-```
+2. Run command with `--camera=v4l2:0` for V4L2 camera at `/dev/video0`, 
+    e.g. 
+    ```bash
+    ./pi-webrtc --camera=v4l2:0 \
+        --uid=your-custom-uid \
+        --v4l2-format=mjpeg \
+        --fps=30 \
+        --width=1280 \
+        --height=960 \
+        --hw-accel \
+        --no-audio \
+        --mqtt-host=your.mqtt.cloud \
+        --mqtt-port=8883 \
+        --mqtt-username=hakunamatata \
+        --mqtt-password=Wonderful
+    ```
 
 > [!CAUTION]
 > When setting 1920x1080 with the legacy V4L2 driver, the hardware decoder firmware may adjust it to 1920x1088, while the ISP/encoder remains at 1920x1080 on the 6.6.31 kernel. This may cause memory out-of-range issues. Setting 1920x1088 resolves this issue.
 
-# Run as Linux Service
+# Running as a Linux Service
 
 ## 1. Run `pulseaudio` as system-wide daemon [[ref]](https://www.freedesktop.org/wiki/Software/PulseAudio/Documentation/User/SystemWide/):
 
@@ -164,7 +166,7 @@ Here is a example command for V4L2 camera:
     /path/to/pi-webrtc ... --record-path=/mnt/ext_disk/video
     ```
 
-# Two-way communication
+# Two-way Audio Communication
 
 Please run [`pulseaudio`](#1-run-pulseaudio-as-system-wide-daemon-ref) in background and remove the `--no-audio` flag.
 
@@ -178,32 +180,66 @@ Please see this [link](https://learn.adafruit.com/adafruit-i2s-mems-microphone-b
 
 You can use the [link](https://learn.adafruit.com/adafruit-max98357-i2s-class-d-mono-amp/raspberry-pi-wiring) for instructions on setting up a speaker on your Pi.
 
-# Virtual Camera
+# Two-way DataChannel Messaging
 
-Sometimes, we need to enhance images, perform AI recognition, or preprocess them, and then stream the processed video to the client. In such cases, virtual cameras come in handy!
+```mermaid
+graph LR
+    A[picamera.js] <-->|datachannel| B(pi-webrtc)
+    B <--> |unix domain socket| C[unix-socket-client.py]
+```
 
-The concept is to read the raw video source from `/dev/video0` or your specific stream, process the images, and then output the processed stream to a [V4L2 loopback device](https://github.com/umlaeute/v4l2loopback) (e.g., `/dev/videoX`).
+This architecture is useful for AI event notifications, sensor inputs, or remote control commands between browser and Raspberry Pi.
 
-- Install packages
+- Start `pi-webrtc` with the `--enable-ipc` flag to enable IPC relay via DataChannel:
+    ```bash
+    /path/to/pi-webrtc --camera=libcamera:0 --fps=30 ... --enable-ipc
+    ```
+
+- Run the [unix_socket_client.py](https://github.com/TzuHuanTai/RaspberryPi-WebRTC/blob/main/example/yolo_cam.py) example on Pi to:
+    - Print messages received from `pi-webrtc`.
+    - Consistently send messages through the Unix socket.
+
+- On the client side, picamera.js handles messaging via:
+    - `onMessage()` – listen for messages from the device
+    - `sendMessage()` – send messages to the device
+
+    See: [Send message for IPC via DataChannel](https://www.npmjs.com/package/picamera.js#send-message-for-ipc-via-datachannel)
+
+# Stream AI or Any Custom Feed to a Virtual Camera
+
+Sometimes we need to enhance images, run AI recognition, or apply preprocessing before streaming the video to the client. In such cases, virtual cameras are extremely useful.
+
+The idea is to read the raw video stream from /dev/video0 (or another input), process the frames, and output the result to a [V4L2 loopback](https://github.com/umlaeute/v4l2loopback) device such as `/dev/videoX`.
+
+- Install required packages
     ```bash
     sudo apt install v4l2loopback-dkms libopencv-dev python3-opencv python3-picamera2 ffmpeg
     ```
 
-- Run a virtual camera
+- Run the virtual camera
 
-    Output a yuv420(i420) format stream from libcamera to the virtial device. See the full [example](https://github.com/TzuHuanTai/RaspberryPi-WebRTC/blob/main/example/virtual_cam.py), which create `/dev/video16`.
+    Use Libcamera to output a YUV420 (I420) format stream to the virtual device.
+See the [virtual_cam.py](https://github.com/TzuHuanTai/RaspberryPi-WebRTC/blob/main/example/virtual_cam.py) example, which creates `/dev/video16`.
+
 
 - Run `pi-webrtc`
 
-    Read the virtual device `/dev/video16` and formats.
+    Read from the virtual device `/dev/video16` with the correct format:
     ```bash
     /path/to/pi-webrtc --camera=v4l2:16 --fps=30 --width=1280 --height=720 --v4l2-format=i420 ...
     ```
 
+> [!TIP]
+> **Need to stream the same camera source to multiple clients with different pi-webrtc instances?**<br>
+> You can create multiple virtual cameras from the same processed source and stream each one independently. See the [yolo_cam.py](https://github.com/TzuHuanTai/RaspberryPi-WebRTC/blob/main/example/yolo_cam.py) example to output multiple V4L2 loopback devices.
+
 # WHEP with Nginx proxy
 
-- Browsers require WebRTC connections to be built only when the website is served over `https`, so `pi-webrtc` also needs to be served over `https`. Below is an `nginx.conf` example using **DDNS** and **Let's Encrypt**, assuming your `pi-webrtc` is running with the `--http-port=8080` flag and the hostname is `example.ddns.net`.
+Browsers require WebRTC connections to be built only when the website is served over `https`, so `pi-webrtc` also needs to be served over `https`. Below is an `nginx.conf` example using **DDNS** and **Let's Encrypt**, assuming your `pi-webrtc` is running with the `--http-port=8080` flag and the hostname is `example.ddns.net`.
 
+⚠️ Don't forget to set up port forwarding to map public port 443 to your Raspberry Pi.
+
+- Example `nginx.config`:
     ```nginx
     http {
         gzip on;
@@ -249,12 +285,10 @@ The concept is to read the raw video source from `/dev/video0` or your specific 
         --no-audio
     ```
 
-- Play the stream via url in [demo](https://webrtc.player.eyevinn.technology/) whep player
-    ```
-    https://example.ddns.net/
-    ```
+- Play the stream via your `https://example.ddns.net/` url in [demo](https://webrtc.player.eyevinn.technology/) whep player
+
     ![image](https://github.com/user-attachments/assets/c7052cdb-87fe-4117-8b98-7a970005f98b)
-# Use WebRTC Camera in Home Assistant
+# Using the WebRTC Camera in Home Assistant
 
 This guide will walk you through setting up `WebRTC Camera` in Home Assistant and streaming live video using `pi-webrtc` on a Raspberry Pi.
 
