@@ -20,6 +20,8 @@ This wiki provides comprehensive information on configuring and using the `pi-we
 
 # Architecture
 
+![image](https://github.com/user-attachments/assets/babfa201-d956-4e04-b5de-25340a05b757)
+
 ![Raspberry Pi WebRTC Architecture](https://github.com/user-attachments/assets/6cd8cc80-3384-4ac5-995a-12ae3d282efa)
 
 # Flags
