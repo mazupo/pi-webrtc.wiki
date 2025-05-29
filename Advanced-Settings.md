@@ -188,22 +188,28 @@ graph LR
     B <--> |unix domain socket| C[unix-socket-client.py]
 ```
 
-This architecture is useful for AI event notifications, sensor inputs, or remote control commands between browser and Raspberry Pi.
+This architecture supports for AI event notifications, sensor inputs, or remote control commands between browser and Raspberry Pi. It works with both `--use-mqtt` and `--use-websocket`, and you can configure the `--ipc-channel` mode as either `lossy` or `reliable`.
 
-- Start `pi-webrtc` with the `--enable-ipc` flag to enable IPC relay via DataChannel:
+> [!NOTE]
+> When using `--use-websocket` to connect through the SFU server, messages will be broadcast to all participants in the same room.
+
+- Start `pi-webrtc` with the `--enable-ipc` flag to enable IPC relay over the DataChannel:
     ```bash
     /path/to/pi-webrtc --camera=libcamera:0 --fps=30 ... --enable-ipc
     ```
 
-- Run the [unix_socket_client.py](https://github.com/TzuHuanTai/RaspberryPi-WebRTC/blob/main/example/yolo_cam.py) example on Pi to:
-    - Print messages received from `pi-webrtc`.
-    - Consistently send messages through the Unix socket.
+- Run the [unix_socket_client.py](https://github.com/TzuHuanTai/RaspberryPi-WebRTC/blob/main/example/unix_socket_client.py) example on Pi to:
+    ```bash
+    python ./example/unix_socket_client.py
+    ```
+    - Logs all messages sent/received via `pi-webrtc`.
+    - The script continuously sends "**ping from client**" messages through the Unix socket.
 
 - On the client side, picamera.js handles messaging via:
-    - `onMessage()` – listen for messages from the device
-    - `sendMessage()` – send messages to the device
+    - `onMessage()` – receive messages from the Pi
+    - `sendMessage()` – send messages to the Pi
 
-    See: [Send message for IPC via DataChannel](https://www.npmjs.com/package/picamera.js#send-message-for-ipc-via-datachannel)
+    See: [Send message for IPC via DataChannel](https://www.npmjs.com/package/picamera.js#send-message-for-ipc-via-datachannel), or try it on [picamera-web](http://app.picamera.live/)
 
 # Stream AI or Any Custom Feed to a Virtual Camera
 

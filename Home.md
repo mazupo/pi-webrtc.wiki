@@ -62,7 +62,8 @@ Available flags for `pi-webrtc`:
 | `--peer-timeout`    | `10`                            | The connection timeout (in seconds) after receiving a remote offer. |
 | `--hw-accel`        | `false`                         | Enable hardware acceleration by sharing DMA buffers between the decoder, scaler, and encoder to reduce CPU usage. |
 | `--no-adaptive`     | `false`                         | Disable WebRTC's adaptive resolution scaling. When enabled, the output resolution will remain fixed regardless of network or device conditions. |
-| `enable-ipc`        | `false`                         | Enable IPC relay using a WebRTC DataChannel, lossy (UDP-like) or reliable (TCP-like) based on client preference. |
+| `--enable-ipc`        | `false`                         | Enable IPC relay using a WebRTC DataChannel, lossy (UDP-like) or reliable (TCP-like) based on client preference. |
+| `--ipc-channel`        | `both`                         | IPC channel mode: both, lossy, reliable. |
 | `--stun-url`        | `stun:stun.l.google.com:19302`  | Set the STUN server URL for WebRTC. e.g. `stun:xxx.xxx.xxx`. |
 | `--turn-url`        |                                 | Set the TURN server URL for WebRTC. e.g. `turn:xxx.xxx.xxx:3478?transport=tcp`. |
 | `--turn-username`   |                                 | Set the TURN server username for WebRTC authentication. |
