@@ -11,9 +11,6 @@
 
 # Broadcasting a Live Stream to 1,000+ Viewers via SFU
 
-![image](https://github.com/user-attachments/assets/cf88cd29-3717-4178-9e6b-f2f3ce9a0270)
-
-
 Use a WebSocket connection to the SFU server to let your Raspberry Pi broadcast a video stream to up to **1,000+ concurrent viewers**, with better scalability.
 
 ### Free Testing Servers
@@ -185,16 +182,11 @@ You can use the [link](https://learn.adafruit.com/adafruit-max98357-i2s-class-d-
 
 # Two-way DataChannel Messaging
 
-```mermaid
-graph LR
-    A[picamera.js] <-->|datachannel| B(pi-webrtc)
-    B <--> |unix domain socket| C[unix-socket-client.py]
-```
-
 This architecture supports for AI event notifications, sensor inputs, or remote control commands between browser and Raspberry Pi. It works with both `--use-mqtt` and `--use-websocket`, and you can configure the `--ipc-channel` mode as either `lossy` or `reliable`.
 
 > [!NOTE]
 > When using `--use-websocket` to connect through the SFU server, messages will be broadcast to all participants in the same room.
+> ![image](https://github.com/user-attachments/assets/cf88cd29-3717-4178-9e6b-f2f3ce9a0270)
 
 - Start `pi-webrtc` with the `--enable-ipc` flag to enable IPC relay over the DataChannel:
     ```bash
