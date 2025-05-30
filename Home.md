@@ -12,6 +12,7 @@ This wiki provides comprehensive information on configuring and using the `pi-we
 - [Signaling](#signaling)
   - [MQTT](#mqtt)
   - [WHEP](#whep)
+  - [WebSocket](#websocket)
 - [Recording](#recording)
 - [Misc](#misc)
   - [Make Timelapse Video from .jpg Files](#make-timelapse-video-from-jpg-files)
