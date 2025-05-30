@@ -23,8 +23,6 @@ This wiki provides comprehensive information on configuring and using the `pi-we
 
 ![Raspberry Pi WebRTC Architecture](https://github.com/user-attachments/assets/17e68c46-27f8-4ab3-92af-e3f474b2c03d)
 
-![SFU Cloud Service](https://github.com/user-attachments/assets/e41bcd7b-7c84-4837-88c2-820b20c094d4)
-
 # Flags
 
 Available flags for `pi-webrtc`:
@@ -262,7 +260,7 @@ client ->pi-webrtc: connected
 
 ## WHEP
 
-![rpi-whep](https://github.com/user-attachments/assets/156dbc1c-7506-4115-bf0e-7b4fc8073148)
+![rpi-whep](https://github.com/user-attachments/assets/6b999188-f97c-4bcb-b081-85fa7c63dcaf)
 
 You can play the video directly using a URL like `https://your.ddns-to-pi.net` by [WHEP player](https://www.npmjs.com/package/@eyevinn/webrtc-player) without server registration. This allows you to stream video like a traditional RTSP/RTMP stream using a simple URL.
 Most of web require TLS/SSL, you might need [nginx proxy](https://github.com/TzuHuanTai/RaspberryPi-WebRTC/wiki/Advanced-Settings#whep-with-nginx-proxy). 
