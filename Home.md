@@ -210,6 +210,9 @@ Hardware H264 encoding is only available on the Raspberry Pi 3, 4, and Zero 2. T
 # Signaling
 
 ## MQTT
+
+![rpi-mqtt](https://github.com/user-attachments/assets/e4081437-6bb6-4b54-aa90-250c9e0828f4)
+
 `pi-webrtc` registers itself with the `MQTT server` at the beginning and waits for the `app client` to send a request to initiate the connection. The diagram below shows how the connection process operates between the `app client`, `MQTT server`, and `pi-webrtc`. Assume that the `--uid=home-pi-5`, and `${mqttId}` is another random UID used to identify each MQTT connection.
 
 ```bash
@@ -258,6 +261,8 @@ client ->pi-webrtc: connected
 
 ## WHEP
 
+![rpi-whep](https://github.com/user-attachments/assets/156dbc1c-7506-4115-bf0e-7b4fc8073148)
+
 You can play the video directly using a URL like `https://your.ddns-to-pi.net` by [WHEP player](https://www.npmjs.com/package/@eyevinn/webrtc-player) without server registration. This allows you to stream video like a traditional RTSP/RTMP stream using a simple URL.
 Most of web require TLS/SSL, you might need [nginx proxy](https://github.com/TzuHuanTai/RaspberryPi-WebRTC/wiki/Advanced-Settings#whep-with-nginx-proxy). 
 
@@ -284,6 +289,12 @@ sequenceDiagram
 
     Client->Server: connected
 ```
+
+## WebSocket
+
+![rpi-sfu](https://github.com/user-attachments/assets/2329c736-8d98-4148-af01-1966bce9af41)
+
+The websocket is designed to connect with a SFU (Selective Forwarding Unit) server.
 
 # Recording
 
