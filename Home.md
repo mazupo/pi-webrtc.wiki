@@ -21,9 +21,9 @@ This wiki provides comprehensive information on configuring and using the `pi-we
 
 # Architecture
 
-![image](https://github.com/user-attachments/assets/babfa201-d956-4e04-b5de-25340a05b757)
+![Raspberry Pi WebRTC Architecture](https://github.com/user-attachments/assets/17e68c46-27f8-4ab3-92af-e3f474b2c03d)
 
-![Raspberry Pi WebRTC Architecture](https://github.com/user-attachments/assets/6cd8cc80-3384-4ac5-995a-12ae3d282efa)
+![SFU Cloud Service](https://github.com/user-attachments/assets/e41bcd7b-7c84-4837-88c2-820b20c094d4)
 
 # Flags
 
