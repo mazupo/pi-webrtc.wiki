@@ -25,6 +25,8 @@ This wiki provides comprehensive information on configuring and using the `pi-we
 
 # Flags
 
+The camera control options are fully compatible with official `rpicam-apps`. Just follow the [instructions](https://www.raspberrypi.com/documentation/computers/camera_software.html#camera-control-options).
+
 Available flags for `pi-webrtc`:
 
 | Option              | Default                         | Description |
