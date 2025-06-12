@@ -195,7 +195,7 @@ This architecture supports for AI event notifications, sensor inputs, or remote 
 
 - Run the [unix_socket_client.py](https://github.com/TzuHuanTai/RaspberryPi-WebRTC/blob/main/example/unix_socket_client.py) example on Pi to:
     ```bash
-    python ./example/unix_socket_client.py
+    python ./examples/unix_socket_client.py
     ```
     - Logs all messages sent/received via `pi-webrtc`.
     - The script continuously sends "**ping from client**" messages through the Unix socket.
@@ -212,22 +212,44 @@ Sometimes we need to enhance images, run AI recognition, or apply preprocessing 
 
 The idea is to read the raw video stream from /dev/video0 (or another input), process the frames, and output the result to a [V4L2 loopback](https://github.com/umlaeute/v4l2loopback) device such as `/dev/videoX`.
 
-- Install required packages
+1. Install required packages
     ```bash
     sudo apt install v4l2loopback-dkms libopencv-dev python3-opencv python3-picamera2 ffmpeg
     ```
 
-- Run the virtual camera
+2. Create a virtual v4l2 device on `/dev/video8`
+    ```bash
+    sudo modprobe v4l2loopback devices=1 video_nr=8 card_label=ProcessedCam max_buffers=4 exclusive_caps=1
+    ```
+
+3. Create python virtual env,
+    ```bash
+    python -m venv --system-site-packages ~/venv
+    ```
+
+4. Actveate env and install required packages
+    ```bash
+    source ~/venv/bin/activate
+    pip install --upgrade pip
+    pip install wheel 
+    pip install rpi-libcamera picamera2 opencv-python
+    ```
+
+5. Run the virtual camera
 
     Use Libcamera to output a YUV420 (I420) format stream to the virtual device.
 See the [virtual_cam.py](https://github.com/TzuHuanTai/RaspberryPi-WebRTC/blob/main/example/virtual_cam.py) example, which creates `/dev/video16`.
 
+    ```bash
+    python virtual_cam.py --width 1280 --height 720 --camera-id 0 --virtual-device /dev/video8
+    ```
 
 - Run `pi-webrtc`
 
     Read from the virtual device `/dev/video16` with the correct format:
+
     ```bash
-    /path/to/pi-webrtc --camera=v4l2:16 --fps=30 --width=1280 --height=720 --v4l2-format=i420 ...
+    /path/to/pi-webrtc --camera=v4l2:8 --fps=30 --width=1280 --height=720 --v4l2-format=i420 ...
     ```
 
 > [!TIP]
