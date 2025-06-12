@@ -12,6 +12,7 @@ This wiki provides comprehensive information on configuring and using the `pi-we
 - [Signaling](#signaling)
   - [MQTT](#mqtt)
   - [WHEP](#whep)
+  - [WebSocket](#websocket)
 - [Recording](#recording)
 - [Misc](#misc)
   - [Make Timelapse Video from .jpg Files](#make-timelapse-video-from-jpg-files)
@@ -20,11 +21,11 @@ This wiki provides comprehensive information on configuring and using the `pi-we
 
 # Architecture
 
-![image](https://github.com/user-attachments/assets/babfa201-d956-4e04-b5de-25340a05b757)
-
-![Raspberry Pi WebRTC Architecture](https://github.com/user-attachments/assets/6cd8cc80-3384-4ac5-995a-12ae3d282efa)
+![Raspberry Pi WebRTC Architecture](https://github.com/user-attachments/assets/17e68c46-27f8-4ab3-92af-e3f474b2c03d)
 
 # Flags
+
+The camera control options are fully compatible with official `rpicam-apps`. Just follow the [instructions](https://www.raspberrypi.com/documentation/computers/camera_software.html#camera-control-options).
 
 Available flags for `pi-webrtc`:
 
@@ -210,6 +211,9 @@ Hardware H264 encoding is only available on the Raspberry Pi 3, 4, and Zero 2. T
 # Signaling
 
 ## MQTT
+
+![rpi-mqtt](https://github.com/user-attachments/assets/e4081437-6bb6-4b54-aa90-250c9e0828f4)
+
 `pi-webrtc` registers itself with the `MQTT server` at the beginning and waits for the `app client` to send a request to initiate the connection. The diagram below shows how the connection process operates between the `app client`, `MQTT server`, and `pi-webrtc`. Assume that the `--uid=home-pi-5`, and `${mqttId}` is another random UID used to identify each MQTT connection.
 
 ```bash
@@ -258,6 +262,8 @@ client ->pi-webrtc: connected
 
 ## WHEP
 
+![rpi-whep](https://github.com/user-attachments/assets/6b999188-f97c-4bcb-b081-85fa7c63dcaf)
+
 You can play the video directly using a URL like `https://your.ddns-to-pi.net` by [WHEP player](https://www.npmjs.com/package/@eyevinn/webrtc-player) without server registration. This allows you to stream video like a traditional RTSP/RTMP stream using a simple URL.
 Most of web require TLS/SSL, you might need [nginx proxy](https://github.com/TzuHuanTai/RaspberryPi-WebRTC/wiki/Advanced-Settings#whep-with-nginx-proxy). 
 
@@ -284,6 +290,12 @@ sequenceDiagram
 
     Client->Server: connected
 ```
+
+## WebSocket
+
+![rpi-sfu](https://github.com/user-attachments/assets/2329c736-8d98-4148-af01-1966bce9af41)
+
+The websocket is designed to connect with a SFU (Selective Forwarding Unit) server.
 
 # Recording
 

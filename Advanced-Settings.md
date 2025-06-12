@@ -11,6 +11,8 @@
 
 # Broadcasting a Live Stream to 1,000+ Viewers via SFU
 
+![SFU Cloud Service](https://github.com/user-attachments/assets/e41bcd7b-7c84-4837-88c2-820b20c094d4)
+
 Use a WebSocket connection to the SFU server to let your Raspberry Pi broadcast a video stream to up to **1,000+ concurrent viewers**, with better scalability.
 
 ### Free Testing Servers
