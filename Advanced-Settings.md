@@ -152,21 +152,71 @@ For a dedicated environment, contact: `tzu.huan.tai@gmail.com`.
 
 # Recording
 
-* Find out where is your usb drive path, it might be `/dev/sda1`:
-    ```
+## Using a USB Drive for Recording
+
+1. Identify your USB drive path (e.g., `/dev/sda1`):
+    ```bash
     sudo fdisk -l
     ```
-* To mount the `/dev/sda1` USB disk at `/mnt/ext_disk` automatically when detected [[ref]](https://wiki.gentoo.org/wiki/AutoFS):
+
+2. Automatically mount the USB drive to `/mnt/ext_disk` using `autofs`:  
+   [Reference: Gentoo Wiki](https://wiki.gentoo.org/wiki/AutoFS)
     ```bash
     sudo apt-get install autofs
     echo '/- /etc/auto.usb --timeout=5' | sudo tee -a /etc/auto.master > /dev/null
     echo '/mnt/ext_disk -fstype=auto,nofail,nodev,nosuid,noatime,async,umask=000 :/dev/sda1' | sudo tee -a /etc/auto.usb > /dev/null
     sudo systemctl restart autofs
     ```
-* Add `--record-path` followed by the path to the disk, as shown in the command below.
+
+3. Run the application with `--record-path` pointing to the mounted directory:
     ```bash
     /path/to/pi-webrtc ... --record-path=/mnt/ext_disk/video
     ```
+
+---
+
+## Using Virtual Disk File for Recording (No USB Required)
+
+If you don't have a USB drive, you can allocate a portion of disk space as a virtual drive using a disk image file:
+
+1. Create a 16GB image file (you can adjust the size if needed):
+    ```bash
+    dd if=/dev/zero of=/home/pi/16gb.img bs=1M count=16384
+    ```
+
+2. Format the image file as ext4:
+    ```bash
+    mkfs.ext4 /home/pi/16gb.img
+    ```
+
+3. Mount the image file to a local folder:
+    ```bash
+    mkdir -p /home/pi/limited_folder
+    sudo mount -o loop /home/pi/16gb.img /home/pi/limited_folder
+    ```
+
+4. Set write permissions:
+    ```bash
+    sudo chmod 777 /home/pi/limited_folder
+    ```
+
+5. Run the application with `--record-path` pointing to the mounted folder:
+    ```bash
+    /path/to/pi-webrtc ... --record-path=/home/pi/limited_folder/
+    ```
+
+6. **(Optional)** Auto-mount the image at boot by editing `/etc/fstab`:
+    ```bash
+    sudo nano /etc/fstab
+    ```
+
+    Add the following line at the end of the file:
+    ```
+    /home/pi/16gb.img  /home/pi/limited_folder  ext4  loop  0  0
+    ```
+
+> [!CAUTION]
+> Be careful when editing `/etc/fstab`. A mistake could prevent your system from booting properly. Always test the mount manually first.
 
 # Two-way Audio Communication
 
