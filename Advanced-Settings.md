@@ -245,7 +245,7 @@ This architecture supports for AI event notifications, sensor inputs, or remote 
     /path/to/pi-webrtc --camera=libcamera:0 --fps=30 ... --enable-ipc
     ```
 
-- Run the [unix_socket_client.py](https://github.com/TzuHuanTai/RaspberryPi-WebRTC/blob/main/example/unix_socket_client.py) example on Pi to:
+- Run the [unix_socket_client.py](https://github.com/TzuHuanTai/RaspberryPi-WebRTC/blob/main/examples/unix_socket_client.py) example on Pi to:
     ```bash
     python ./examples/unix_socket_client.py
     ```
@@ -290,7 +290,7 @@ The idea is to read the raw video stream from /dev/video0 (or another input), pr
 5. Run the virtual camera
 
     Use Libcamera to output a YUV420 (I420) format stream to the virtual device.
-See the [virtual_cam.py](https://github.com/TzuHuanTai/RaspberryPi-WebRTC/blob/main/example/virtual_cam.py) example, which creates `/dev/video16`.
+See the [virtual_cam.py](https://github.com/TzuHuanTai/RaspberryPi-WebRTC/blob/main/examples/virtual_cam.py) example, which creates `/dev/video16`.
 
     ```bash
     python virtual_cam.py --width 1280 --height 720 --camera-id 0 --virtual-device /dev/video8
@@ -306,7 +306,7 @@ See the [virtual_cam.py](https://github.com/TzuHuanTai/RaspberryPi-WebRTC/blob/m
 
 > [!TIP]
 > **Need to stream the same camera source to multiple clients with different pi-webrtc instances?**<br>
-> You can create multiple virtual cameras from the same processed source and stream each one independently. See the [yolo_cam.py](https://github.com/TzuHuanTai/RaspberryPi-WebRTC/blob/main/example/yolo_cam.py) example to output multiple V4L2 loopback devices.
+> You can create multiple virtual cameras from the same processed source and stream each one independently. See the [yolo_cam.py](https://github.com/TzuHuanTai/RaspberryPi-WebRTC/blob/main/examples/yolo_cam.py) example to output multiple V4L2 loopback devices.
 
 # WHEP with Nginx proxy
 
