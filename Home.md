@@ -33,7 +33,7 @@ Available flags for `pi-webrtc`:
 |---------------------|---------------------------------|-------------|
 | `-h`, `--help`      |                                 | Display the help message. |
 | `--camera`          | `libcamera:0`                   | Specify the camera using V4L2 or Libcamera. e.g. "libcamera:0" for Libcamera, "v4l2:0" for V4L2 at `/dev/video0`. |
-| `--v4l2-format`     | `mjpeg`                         | The input format (`i420`, `mjpeg`, `h264`) of the V4L2 camera. |
+| `--v4l2-format`     | `mjpeg`                         | The input format (`i420`, `yuyv`, `mjpeg`, `h264`) of the V4L2 camera. |
 | `--uid`             |                                 | The unique id to identify the device. |
 | `--fps`             | `30`                            | Specify the camera frames per second. |
 | `--width`           | `640`                           | Set camera frame width. |
@@ -59,14 +59,15 @@ Available flags for `pi-webrtc`:
 | `--autofocus-speed` | `normal`                        | Autofocus speed: normal, fast. |
 | `--autofocus-window`| `0.0,0.0,1.0,1.0`               | Autofocus window as x,y,width,height. e.g. '0.3,0.3,0.4,0.4'. |
 | `--lens-position`   | `default`                       | Set the lens to a particular focus position, \"0\" moves the lens to infinity, or \"default\" for the hyperfocal distance. |
+| `--record-mode`     | `both`                          | Recording mode: 'video' to record MP4 files, 'snapshot' to save periodic JPEG images, or 'both' to do both simultaneously. |
 | `--record-path`     |                                 | Set the path where recording video files will be saved. If the value is empty or unavailable, the recorder will not start. |
 | `--file-duration`   | `60`                            | The length (in seconds) of each MP4 recording. |
 | `--jpeg-quality`    | `30`                            | Set the quality of the snapshot and thumbnail images in range 0 to 100. |
 | `--peer-timeout`    | `10`                            | The connection timeout (in seconds) after receiving a remote offer. |
 | `--hw-accel`        | `false`                         | Enable hardware acceleration by sharing DMA buffers between the decoder, scaler, and encoder to reduce CPU usage. |
 | `--no-adaptive`     | `false`                         | Disable WebRTC's adaptive resolution scaling. When enabled, the output resolution will remain fixed regardless of network or device conditions. |
-| `--enable-ipc`        | `false`                         | Enable IPC relay using a WebRTC DataChannel, lossy (UDP-like) or reliable (TCP-like) based on client preference. |
-| `--ipc-channel`        | `both`                         | IPC channel mode: both, lossy, reliable. |
+| `--enable-ipc`      | `false`                         | Enable IPC relay using a WebRTC DataChannel, lossy (UDP-like) or reliable (TCP-like) based on client preference. |
+| `--ipc-channel`     | `both`                          | IPC channel mode: both, lossy, reliable. |
 | `--stun-url`        | `stun:stun.l.google.com:19302`  | Set the STUN server URL for WebRTC. e.g. `stun:xxx.xxx.xxx`. |
 | `--turn-url`        |                                 | Set the TURN server URL for WebRTC. e.g. `turn:xxx.xxx.xxx:3478?transport=tcp`. |
 | `--turn-username`   |                                 | Set the TURN server username for WebRTC authentication. |
