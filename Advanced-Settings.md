@@ -74,6 +74,7 @@ For a dedicated environment, contact: `tzu.huan.tai@gmail.com`.
         --height=960 \
         --hw-accel \
         --no-audio \
+        --use-mqtt \
         --mqtt-host=your.mqtt.cloud \
         --mqtt-port=8883 \
         --mqtt-username=hakunamatata \
@@ -136,7 +137,7 @@ For a dedicated environment, contact: `tzu.huan.tai@gmail.com`.
     [Service]
     Type=simple
     WorkingDirectory=/path/to
-    ExecStart=/path/to/pi-webrtc --camera=libcamera:0 --fps=30 --width=1280 --height=960 --uid=your-uid --hw-accel --mqtt-host=example.s1.eu.hivemq.cloud --mqtt-port=8883 --mqtt-username=hakunamatata --mqtt-password=wonderful
+    ExecStart=/path/to/pi-webrtc --camera=libcamera:0 --fps=30 --width=1280 --height=960 --uid=your-uid --hw-accel --use-mqtt --mqtt-host=example.s1.eu.hivemq.cloud --mqtt-port=8883 --mqtt-username=hakunamatata --mqtt-password=wonderful
     Restart=always
     RestartSec=10
 
