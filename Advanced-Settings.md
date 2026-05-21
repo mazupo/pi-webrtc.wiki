@@ -213,7 +213,7 @@ If you don't have a USB drive, you can allocate a portion of disk space as a vir
 
     Add the following line at the end of the file:
     ```
-    /home/pi/16gb.img  /home/pi/limited_folder  ext4  loop  0  0
+    /home/pi/16gb.img  /home/pi/limited_folder  ext4  loop,noatime  0  2
     ```
 
 > [!CAUTION]
