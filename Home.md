@@ -89,18 +89,31 @@ Available flags for `pi-webrtc`:
 > By default, WebRTC may dynamically reduce the streaming `fps`, `width`, or `height` based on network or device performance. However, video recording will always use the specified resolution regardless of adaptive adjustments.
 
 # Camera Mode
-There are two ways to read images from the camera. The `V4L2` only supports the v1 and v2 cameras and the HQ camera. After Camera Module 3, future updates will be based on `Libcamera`.
+There are two ways to read images from the camera. The `V4L2` supports legacy camera modules and USB cameras. Camera module 3 and the latest CSI cameras will be based on `Libcamera`.
 
 ## V4L2
-In general, the USB camera will be detected as a v4l2 device while using default setting.
-This is for older camera module on Pi OS (before **Bookworm**) want to be read via v4l2, please modify the `camera_auto_detect=1` flag in file `/boot/firmware/config.txt` to
-```ini
-# camera_auto_detect=1
-camera_auto_detect=0
-start_x=1
-gpu_mem=256
+
+By default on modern Raspberry Pi OS, standard USB cameras are automatically recognized as V4L2 devices without any additional configuration in config.txt.
+
+Follow the steps below to find the correct parameters for your pi-webrtc application:
+
+### Step 1: Find your Camera Index
+List all available V4L2 devices to identify your camera's video node number (e.g., /dev/videoX):
 ```
-Set `camera_auto_detect=0` in order to read CSI camera by V4L2. The size of `gpu_mem` depends on desired resolution, `256`MB for 1080p.
+v4l2-ctl --list-devices
+```
+
+### Step 2: Check Supported Formats and Resolutions
+Query the capabilities of your identified camera (replace X with your actual device index, such as 0 or 2) to see the supported pixel formats, resolutions, and frame rates:
+```
+v4l2-ctl -d /dev/videoX --list-formats-ext
+```
+
+### Step 3: Run pi-webrtc
+Pass the gathered hardware capabilities directly into the tool. For example, if your camera is at /dev/videoX and supports YUYV 720p at 60 FPS, execute:
+```
+/path/to/pi-webrtc --camera=v4l2:X --v4l2-format=yuyv --fps=60 --width=1280 --height=720 ...
+```
 
 ## Libcamera
 This is the Raspberry Pi officially recommended way to read the camera.
