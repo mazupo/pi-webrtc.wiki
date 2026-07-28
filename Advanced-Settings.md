@@ -17,9 +17,9 @@ Use a WebSocket connection to the SFU server to let your Raspberry Pi broadcast 
 
 ### Free Testing Server
 
-| Host                      | API Key           |
-| ------------------------- | ----------------- |
-| `free1-api.picamera.live` | `APIz3LVTsM2bmNi` |
+| Host                | API Key           |
+| ------------------- | ----------------- |
+| `api.picamera.live` | `APIcNTrpq9JwSsf` |
 
 ⚠️ The testing server supports up to 100 concurrent connections, with a monthly limit of 5,000 minutes and 50 GB total data transfer shared by all users.
 For a dedicated environment, contact: `tzu.huan.tai@gmail.com`.
@@ -34,8 +34,8 @@ For a dedicated environment, contact: `tzu.huan.tai@gmail.com`.
     --uid=your-display-name \
     --use-websocket \
     --use-tls \
-    --ws-host=free1-api.picamera.live \
-    --ws-key=APIz3LVTsM2bmNi \
+    --ws-host=api.picamera.live \
+    --ws-key=APIcNTrpq9JwSsf \
     --ws-room=the-room-name
 ```
 
