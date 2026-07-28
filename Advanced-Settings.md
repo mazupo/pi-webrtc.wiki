@@ -15,15 +15,13 @@
 
 Use a WebSocket connection to the SFU server to let your Raspberry Pi broadcast a video stream to up to **1,000+ concurrent viewers**, with better scalability.
 
-### Free Testing Servers
+### Free Testing Server
 
 | Host                      | API Key           |
 | ------------------------- | ----------------- |
 | `free1-api.picamera.live` | `APIz3LVTsM2bmNi` |
-| `free2-api.picamera.live` | `APImt9NH3jmLvVW` |
-| `free3-api.picamera.live` | `APIYaoxAY73uY46` |
 
-⚠️ Each testing server supports up to 100 concurrent connections, with a monthly limit of 5,000 minutes and 50 GB total data transfer shared by all users.
+⚠️ The testing server supports up to 100 concurrent connections, with a monthly limit of 5,000 minutes and 50 GB total data transfer shared by all users.
 For a dedicated environment, contact: `tzu.huan.tai@gmail.com`.
 
 ### 1. Run on Raspberry Pi
