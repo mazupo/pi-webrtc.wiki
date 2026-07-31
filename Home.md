@@ -33,13 +33,13 @@ Available flags for `pi-webrtc`:
 |---------------------|---------------------------------|-------------|
 | `-h`, `--help`      |                                 | Display the help message. |
 | `--camera`          | `libcamera:0`                   | Specify the camera using V4L2 or Libcamera. e.g. "libcamera:0" for Libcamera, "v4l2:0" for V4L2 at `/dev/video0`. |
-| `--v4l2-format`     | `mjpeg`                         | The input format (`i420`, `yuyv`, `mjpeg`, `h264`) of the V4L2 camera. |
+| `--v4l2-format`     | `i420`                          | The input format (`i420`, `yuyv`, `mjpeg`, `h264`) of the V4L2 camera. |
 | `--uid`             |                                 | The unique id to identify the device. |
 | `--fps`             | `30`                            | Specify the camera frames per second. |
 | `--width`           | `640`                           | Set camera frame width. |
 | `--height`          | `480`                           | Set camera frame height. |
 | `--rotation`        | `0`                             | Set the rotation angle of the camera (0, 90, 180, 270). |
-| `--sample-rate`     | `44100`                         | Set the audio sample rate (in Hz). |
+| `--sample-rate`     | `48000`                         | Set the audio sample rate (in Hz). |
 | `--no-audio`        | `false`                         | Runs without audio source. |
 | `--sharpness`       | `1.0`                           | Adjust the sharpness of the libcamera output in range 0.0 to 15.99. |
 | `--contrast`        | `1.0`                           | Adjust the contrast of the libcamera output in range 0.0 to 15.99. |
@@ -47,23 +47,25 @@ Available flags for `pi-webrtc`:
 | `--saturation`      | `1.0`                           | Adjust the saturation of the libcamera output in range 0.0 to 15.99. |
 | `--ev`              | `0.0`                           | Set the EV (exposure value compensation) in range -10.0 to 10.0. |
 | `--shutter`         | `0`                             | Set manual shutter speed in microseconds (0 = auto). |
-| `--gain`            | `1.0`                           | Set manual analog gain (0 = auto). |
+| `--gain`            | `0.0`                           | Set manual analog gain (0 = auto). |
 | `--metering`        | `centre`                        | Metering mode: centre, spot, average, custom. |
 | `--exposure`        | `normal`                        | Exposure mode: normal, sport, short, long, custom. |
 | `--awb`             | `auto`                          | AWB mode: auto, incandescent, tungsten, fluorescent, indoor, daylight, cloudy, custom. |
-| `--awbgains`        | `1.0,1.0`                       | Custom AWB gains as comma-separated Red, Blue values. e.g. '1.2,1.5'. |
+| `--awbgains`        | `0,0`                           | Custom AWB gains as comma-separated Red, Blue values. e.g. '1.2,1.5'. |
 | `--denoise`         | `auto`                          | Denoise mode: off, cdn_off, cdn_fast, cdn_hq, auto. |
-| `--tuning-file`     |                                 | Name of camera tuning file to use, omit this option for libcamera default behaviour. |
+| `--tuning-file`     | `-`                             | Name of camera tuning file to use, omit this option for libcamera default behaviour. |
 | `--autofocus-mode`  | `default`                       | Autofocus mode: default, manual, auto, continuous. |
 | `--autofocus-range` | `normal`                        | Autofocus range: normal, macro, full. |
 | `--autofocus-speed` | `normal`                        | Autofocus speed: normal, fast. |
-| `--autofocus-window`| `0.0,0.0,1.0,1.0`               | Autofocus window as x,y,width,height. e.g. '0.3,0.3,0.4,0.4'. |
-| `--lens-position`   | `default`                       | Set the lens to a particular focus position, \"0\" moves the lens to infinity, or \"default\" for the hyperfocal distance. |
-| `--record-mode`     | `both`                          | Recording mode: 'video' to record MP4 files, 'snapshot' to save periodic JPEG images, or 'both' to do both simultaneously. |
-| `--record-path`     |                                 | Set the path where recording video files will be saved. If the value is empty or unavailable, the recorder will not start. |
-| `--file-duration`   | `60`                            | The length (in seconds) of each MP4 recording. |
+| `--autofocus-window`| `0,0,0,0`                       | Autofocus window as x,y,width,height. e.g. '0.3,0.3,0.4,0.4'. |
+| `--lens-position`   |                                 | Set the lens to a particular focus position, `0` moves the lens to infinity, or `default` for the hyperfocal distance. Leave unset to keep libcamera's own behaviour. |
+| `--record-type`     | `both`                          | Recording type: 'video' to record MP4 files, 'snapshot' to save periodic JPEG images, or 'both' to do both simultaneously. |
+| `--record-mode`     | `both`                          | Recording mode: 'background' to record continuously, 'on-demand' to record only when triggered via DataChannel, or 'both'. |
+| `--record-path`     |                                 | Set the path where background recording video files will be saved. If the value is empty or unavailable, the background recorder will not start. |
+| `--record-ondemand-path` |                            | Path for on-demand recordings triggered via DataChannel. Defaults to `${record-path}/on-demand/` if not set. |
+| `--file-duration`   | `60`                            | The duration (in seconds) of each video file, or the interval between snapshots. |
 | `--jpeg-quality`    | `30`                            | Set the quality of the snapshot and thumbnail images in range 0 to 100. |
-| `--peer-timeout`    | `10`                            | The connection timeout (in seconds) after receiving a remote offer. |
+| `--peer-timeout`    | `60`                            | The connection timeout (in seconds) after receiving a remote offer. |
 | `--hw-accel`        | `false`                         | Enable hardware acceleration by sharing DMA buffers between the decoder, scaler, and encoder to reduce CPU usage. |
 | `--no-adaptive`     | `false`                         | Disable WebRTC's adaptive resolution scaling. When enabled, the output resolution will remain fixed regardless of network or device conditions. |
 | `--enable-ipc`      | `false`                         | Enable IPC relay using a WebRTC DataChannel, lossy (UDP-like) or reliable (TCP-like) based on client preference. |
@@ -84,6 +86,9 @@ Available flags for `pi-webrtc`:
 | `--ws-host`         |                                 | The WebSocket host address of the SFU server. |
 | `--ws-room`         |                                 | The room name to join on the SFU server. |
 | `--ws-key`          |                                 | The API key used to authenticate with the SFU server. |
+
+> [!IMPORTANT]
+> **Breaking change:** `--record-mode` used to select `video` / `snapshot` / `both`. That meaning now belongs to `--record-type`, and `--record-mode` selects `background` / `on-demand` / `both` instead. If you were running `--record-mode=video` or `--record-mode=snapshot`, rename it to `--record-type=`.
 
 > [!NOTE]
 > By default, WebRTC may dynamically reduce the streaming `fps`, `width`, or `height` based on network or device performance. However, video recording will always use the specified resolution regardless of adaptive adjustments.
